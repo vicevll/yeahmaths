@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codón: bioinformática desde cero, con Python</title>
+  <meta name="description" content="Curso gratuito para aprender bioinformática y Python desde cero, con problemas que resuelves programando en el navegador.">
+  <meta name="theme-color" content="#F5F7FA">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect x='1' y='8' width='8' height='14' rx='2' fill='%231F9D55'/%3E%3Crect x='11' y='8' width='8' height='14' rx='2' fill='%232563EB'/%3E%3Crect x='21' y='8' width='8' height='14' rx='2' fill='%23D08700'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,800;1,400&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.css">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#app">Ir al contenido</a>
+  <header class="barra">
+    <div class="contenedor barra-interior">
+      <a class="marca" href="#/" aria-label="Codón, inicio">
+        <span class="marca-codon" aria-hidden="true"><i class="b-A"></i><i class="b-C"></i><i class="b-G"></i></span>
+        <span class="marca-nombre">Codón</span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#/" data-ruta="inicio">Problemas</a>
+        <a href="#/progreso" data-ruta="progreso">Mi progreso</a>
+      </nav>
+      <a class="chip-nivel" href="#/progreso" id="chip-nivel" aria-label="Tu nivel"></a>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>Codón es un curso libre inspirado en <a href="https://rosalind.info" target="_blank" rel="noopener">Rosalind</a>, pensado para quienes empiezan desde cero con Python y con biología. Tu progreso se guarda solo en este navegador.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/python/python.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/addon/edit/matchbrackets.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/addon/edit/closebrackets.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
