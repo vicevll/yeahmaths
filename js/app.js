@@ -1,5 +1,5 @@
-import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221f";
-import { comparar, explicarDiferencia } from "./verificar.js?v=20261221f";
+import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas, pruebasDe } from "./problemas.js?v=20261221g";
+import { comparar, explicarDiferencia } from "./verificar.js?v=20261221g";
 
 // ---------------------------------------------------------------------------
 // Configuración
@@ -28,6 +28,11 @@ const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const recortarTexto = (s, n) => {
+  const t = String(s).replace(/\n$/, "");
+  return t.length > n ? t.slice(0, n) + "…" : t;
+};
 
 // ---------------------------------------------------------------------------
 // Íconos
@@ -195,7 +200,7 @@ class Python {
   iniciar() {
     if (this.worker) return this.listo;
     this.cambiar("cargando");
-    this.worker = new Worker(new URL("./python-worker.js?v=20261221f", import.meta.url), { type: "module" });
+    this.worker = new Worker(new URL("./python-worker.js?v=20261221g", import.meta.url), { type: "module" });
     this.listo = new Promise((res, rej) => {
       this.worker.onmessage = (ev) => {
         const m = ev.data;
@@ -703,6 +708,8 @@ function vistaProblema(id) {
   const vistas = Math.min(estado.pistas[p.id] || 0, p.pistas.length);
   const codigoInicial = estado.codigo[p.id] ?? p.plantilla;
   const pestanaInicial = resuelto(p.id) || estado.codigo[p.id] !== undefined ? "desafio" : "teoria";
+  // Las pruebas de Comprobar: fijas, así la respuesta correcta nunca cambia.
+  const pruebas = pruebasDe(p);
 
   app.innerHTML = `
   ${avisoAlmacenamiento()}
@@ -727,7 +734,7 @@ function vistaProblema(id) {
           <h2 class="panel-titulo">Tu desafío</h2>
           <div class="prosa">${p.enunciado}</div>
           <h3 class="seccion-titulo">Datos que recibes</h3>
-          <p class="nota-datos">Estas variables ya existen cuando tu código empieza. En cada prueba traen valores distintos, así que calcula con sus nombres.</p>
+          <p class="nota-datos">Estas variables ya existen cuando tu código empieza: no las crees tú. En cada prueba traen otros valores, así que calcula con sus nombres, no con números escritos a mano.</p>
           <dl class="lista-datos">
             ${p.datos
               .map(
@@ -756,6 +763,19 @@ function vistaProblema(id) {
             </div>
           </div>
           <div class="prosa explicacion">${p.explicacion}</div>
+          <h3 class="seccion-titulo">Las ${pruebas.length} pruebas de Comprobar</h3>
+          <p class="nota-datos">Al presionar <b>Comprobar</b>, tu programa corre una vez con cada uno de estos datos. Son siempre los mismos, así que la respuesta correcta de cada prueba nunca cambia. Para resolver el desafío, las ${pruebas.length} tienen que dar bien.</p>
+          <ol class="lista-pruebas" id="lista-pruebas">
+            ${pruebas
+              .map(
+                (t, j) => `
+            <li class="prueba-item" data-prueba="${j}">
+              <p class="prueba-nombre"><span class="prueba-marca" aria-hidden="true"></span>Prueba ${j + 1}${j === 0 ? ": el ejemplo" : ""}<span class="prueba-estado"></span></p>
+              <pre class="code">${esc(recortarTexto(variablesComoCodigo(t.vars), 700))}</pre>
+            </li>`
+              )
+              .join("")}
+          </ol>
           <h3 class="seccion-titulo">Cuidado con</h3>
           <ul class="lista-cuidado">
             ${p.cuidado.map((t) => `<li>${icono("alerta")}<span>${t}</span></li>`).join("")}
@@ -902,9 +922,9 @@ function vistaProblema(id) {
     salida.textContent = t === "" ? "(tu código no imprimió nada)" : t + (truncada ? "\n… (salida recortada)" : "");
   }
 
-  // Corre el código con una o varias pruebas, una tras otra. Para cada una,
-  // revisar(r, prueba) devuelve true si está bien; se detiene en la primera
-  // que falla. Devuelve { r, prueba, indice, todas } o null si Python no cargó.
+  // Corre el código con una o varias pruebas, una tras otra, y devuelve la
+  // lista de resultados [{ r, prueba, ok }] (o null si Python no cargó).
+  // Si el programa se queda pegado (más de 10 s), no sigue con las demás.
   async function correr(pruebas, botonActivo, textoBoton, revisar = () => true) {
     if (ocupado) return null;
     ocupado = true;
@@ -914,19 +934,15 @@ function vistaProblema(id) {
     btnEjecutar.disabled = btnEnviar.disabled = true;
     span.textContent = python.estado === "listo" ? textoBoton : "Esperando a Python…";
     try {
-      let ultimo = null;
+      const resultados = [];
       for (const [indice, prueba] of pruebas.entries()) {
         if (pruebas.length > 1) span.textContent = `${textoBoton} ${indice + 1}/${pruebas.length}`;
         const r = await python.ejecutar(editor.valor(), prueba.vars);
-        mostrarSalida(r.salida || "", r.truncada);
-        ultimo = { r, prueba, indice, todas: pruebas.length };
-        if (r.error) {
-          editor.marcar(r.error.linea);
-          return ultimo;
-        }
-        if (!revisar(r, prueba)) return ultimo;
+        const ok = !r.error && revisar(r, prueba);
+        resultados.push({ r, prueba, ok });
+        if (r.error && (r.error.tipo === "Tiempo" || r.error.tipo === "PilaDesbordada")) break;
       }
-      return { ...ultimo, ok: true };
+      return resultados;
     } catch {
       resultado.innerHTML = `
       <div class="resultado error" role="alert">
@@ -949,8 +965,11 @@ function vistaProblema(id) {
   async function ejecutarEjemplo() {
     const res = await correr([{ vars: varsEjemplo, esperada: salidaEjemplo }], btnEjecutar, "Ejecutando…");
     if (!res) return;
-    const { r } = res;
+    const { r } = res[0];
+    mostrarSalida(r.salida || "", r.truncada);
+    pintarListaPruebas(null);
     if (r.error) {
+      editor.marcar(r.error.linea);
       resultado.innerHTML = htmlError(r.error);
       return;
     }
@@ -959,7 +978,7 @@ function vistaProblema(id) {
       resultado.innerHTML = `
       <div class="resultado bien">
         <h3>Coincide con la salida esperada del ejemplo</h3>
-        <p>Ahora presiona <b>Comprobar</b>. Tu código se va a probar con otros valores de ${listaNombres}, así que tiene que usar las variables y no los números del ejemplo.</p>
+        <p>Ahora presiona <b>Comprobar</b>. Tu código se va a probar con las ${pruebas.length} pruebas que aparecen en la pestaña Desafío: el ejemplo y ${pruebas.length - 1} más, con otros valores de ${listaNombres}.</p>
       </div>`;
     } else {
       resultado.innerHTML = `
@@ -970,56 +989,83 @@ function vistaProblema(id) {
     }
   }
 
-  // Comprobar: primero los casos fijos del desafío (siempre los mismos, así un
-  // código que falla muestra siempre el mismo caso) y después dos conjuntos
-  // de datos al azar, para que no sirva copiar respuestas.
-  function armarPruebas() {
-    const lista = [...(p.bordes || []), p.generar().vars, p.generar().vars];
-    return lista.map((v) => {
-      const vars = variablesCompletas(p, v);
-      return { vars, esperada: p.resolver(vars) };
-    });
-  }
-
+  // Comprobar: corre todas las pruebas fijas (pruebasDe) y muestra cuáles
+  // pasaron. Como los datos no cambian, el resultado tampoco.
   async function enviar() {
-    const pruebas = armarPruebas();
-    let cmp = null;
-    const res = await correr(pruebas, btnEnviar, "Comprobando…", (r, prueba) => {
-      cmp = comparar(r.salida, prueba.esperada, p.tolerancia);
+    const comparaciones = [];
+    const resultados = await correr(pruebas, btnEnviar, "Comprobando…", (r, prueba) => {
+      const cmp = comparar(r.salida, prueba.esperada, p.tolerancia);
+      comparaciones[pruebas.indexOf(prueba)] = cmp;
       return cmp.ok;
     });
-    if (!res) return;
+    if (!resultados) return;
     estado.intentos[p.id] = (estado.intentos[p.id] || 0) + 1;
     guardar();
     actualizarPuntos();
-    const { r, prueba, indice, todas } = res;
-    const fijas = (p.bordes || []).length;
-    const tipo = indice < fijas ? "una de las pruebas fijas" : "una prueba con datos al azar";
-    const cual = `Falló la prueba ${indice + 1} de ${todas} (${tipo}).`;
-    if (res.ok) exito(btnEnviar);
-    else if (r.error) {
-      resultado.innerHTML = htmlError(r.error, todas > 1 ? cual : "") + bloqueDatos(prueba.vars);
-    } else {
+    pintarListaPruebas(resultados);
+    const buenas = resultados.filter((x) => x.ok).length;
+    if (buenas === pruebas.length) {
+      mostrarSalida(resultados[0].r.salida || "", resultados[0].r.truncada);
+      exito(btnEnviar);
+      return;
+    }
+    const primera = resultados.findIndex((x) => !x.ok);
+    const fichas = pruebas
+      .map((_, j) => {
+        const x = resultados[j];
+        const est = !x ? "sin-correr" : x.ok ? "bien" : "mal";
+        const titulo = !x ? "no se alcanzó a probar" : x.ok ? "correcta" : "incorrecta";
+        return `<button type="button" class="ficha ${est}" data-ficha="${j}" ${x ? "" : "disabled"} aria-label="Prueba ${j + 1}: ${titulo}" title="Prueba ${j + 1}: ${titulo}">${x?.ok ? icono("check") : ""}${j + 1}</button>`;
+      })
+      .join("");
+    resultado.innerHTML = `
+    <div class="resultado error" role="alert">
+      <h3>Pasaron ${buenas} de ${pruebas.length} pruebas</h3>
+      <div class="fichas" role="group" aria-label="Resultado de cada prueba">${fichas}</div>
+      <div id="detalle-prueba"></div>
+      <p class="nota">Las pruebas son siempre las mismas: están en la pestaña Desafío. Toca un número para ver esa prueba.</p>
+    </div>`;
+    const mostrarDetalle = (j) => {
+      const { r, prueba } = resultados[j];
+      for (const f of resultado.querySelectorAll(".ficha")) f.classList.toggle("elegida", Number(f.dataset.ficha) === j);
+      mostrarSalida(r.salida || "", r.truncada);
+      editor.marcar(r.error ? r.error.linea : null);
+      const det = document.getElementById("detalle-prueba");
+      const titulo = `<h4 class="detalle-titulo">Prueba ${j + 1}${j === 0 ? " (el ejemplo)" : ""}: ${resultados[j].ok ? "correcta" : "incorrecta"}</h4>`;
+      if (r.error) {
+        det.innerHTML = titulo + htmlError(r.error) + bloqueDatos(prueba.vars);
+        return;
+      }
+      const cmp = comparaciones[j];
       // ¿El programa imprimió lo mismo que en el ejemplo aunque los datos son otros?
       const igualAlEjemplo =
-        comparar(r.salida, salidaEjemplo, p.tolerancia).ok && !comparar(salidaEjemplo, prueba.esperada, p.tolerancia).ok;
-      const avisoEjemplo = igualAlEjemplo
-        ? `<p class="aviso-ejemplo"><b>Ojo:</b> tu programa imprimió lo mismo que en el ejemplo, aunque estos datos son otros. ¿Escribiste los números del ejemplo en vez de usar ${nombres.length > 1 ? "las variables" : "la variable"} ${listaNombres}? Tu código tiene que calcular con las variables, porque cambian en cada prueba.</p>`
-        : "";
-      resultado.innerHTML = `
-      <div class="resultado error" role="alert">
-        <h3>Todavía no: hay un caso en que la respuesta no es correcta</h3>
-        <p>${esc(cual)} ${esc(explicarDiferencia(r.salida, prueba.esperada, cmp))}</p>
-        ${avisoEjemplo}
+        j > 0 && comparar(r.salida, salidaEjemplo, p.tolerancia).ok && !comparar(salidaEjemplo, prueba.esperada, p.tolerancia).ok;
+      det.innerHTML = `
+        ${titulo}
+        ${resultados[j].ok ? "" : `<p>${esc(explicarDiferencia(r.salida, prueba.esperada, cmp))}</p>`}
+        ${
+          igualAlEjemplo
+            ? `<p class="aviso-ejemplo"><b>Ojo:</b> tu programa imprimió lo mismo que en el ejemplo, aunque en esta prueba los datos son otros. ¿Escribiste los números del ejemplo en vez de usar ${nombres.length > 1 ? "las variables" : "la variable"} ${listaNombres}?</p>`
+            : ""
+        }
         ${bloqueDatos(prueba.vars)}
         <div class="comparar">
           <div><h4>Tu programa imprimió</h4><pre class="code">${esc(recortar(r.salida) || "(nada)")}</pre></div>
-          <div><h4>La respuesta correcta era</h4><pre class="code">${esc(recortar(prueba.esperada))}</pre></div>
-        </div>
-        <p class="nota">Las primeras pruebas son siempre las mismas; las dos últimas usan datos al azar que cambian cada vez que compruebas.</p>
-      </div>`;
-    }
+          <div><h4>La respuesta correcta es</h4><pre class="code">${esc(recortar(prueba.esperada))}</pre></div>
+        </div>`;
+    };
+    for (const f of resultado.querySelectorAll(".ficha:not([disabled])")) f.addEventListener("click", () => mostrarDetalle(Number(f.dataset.ficha)));
+    mostrarDetalle(primera);
     resultado.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  // Marca en la lista de la pestaña Desafío qué pruebas pasaron (null la limpia).
+  function pintarListaPruebas(resultados) {
+    for (const li of document.querySelectorAll("#lista-pruebas .prueba-item")) {
+      const x = resultados?.[Number(li.dataset.prueba)];
+      li.dataset.estado = !resultados ? "" : !x ? "sin-correr" : x.ok ? "bien" : "mal";
+      li.querySelector(".prueba-estado").textContent = !resultados ? "" : !x ? " · no se alcanzó a probar" : x.ok ? " · correcta" : " · incorrecta";
+    }
   }
 
   function actualizarPuntos() {

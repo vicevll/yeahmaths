@@ -5,9 +5,9 @@
 // Los textos (teoría, enunciado, datos, ejemplo explicado y "cuidado con")
 // están en textos-1.js, textos-2.js y textos-3.js, uno por capítulo.
 
-import { TEXTOS_1 } from "./textos-1.js?v=20261221f";
-import { TEXTOS_2 } from "./textos-2.js?v=20261221f";
-import { TEXTOS_3 } from "./textos-3.js?v=20261221f";
+import { TEXTOS_1 } from "./textos-1.js?v=20261221g";
+import { TEXTOS_2 } from "./textos-2.js?v=20261221g";
+import { TEXTOS_3 } from "./textos-3.js?v=20261221g";
 
 const py = String.raw;
 
@@ -74,6 +74,7 @@ export const PROBLEMAS = [
     tolerancia: 0.01,
     ejemplo: { a: 3, b: 4 },
     bordes: [{ a: 1, b: 1 }, { a: 5, b: 12 }],
+    normales: [{ a: 8, b: 15 }, { a: 10, b: 15 }],
     plantilla: py`# Ya existen las variables a y b.
 
 `,
@@ -98,6 +99,7 @@ print(c)`,
     xp: 10,
     ejemplo: { segundos: 3725 },
     bordes: [{ segundos: 0 }, { segundos: 59 }, { segundos: 3600 }, { segundos: 86399 }],
+    normales: [{ segundos: 5000 }, { segundos: 400000 }],
     plantilla: py`# Ya existe la variable segundos.
 
 `,
@@ -125,6 +127,7 @@ print(horas, minutos, seg)`,
     xp: 10,
     ejemplo: { n: 4 },
     bordes: [{ n: 1 }],
+    normales: [{ n: 10 }, { n: 3000 }],
     plantilla: py`# Ya existe la variable n.
 total = 0
 # escribe aquí tu ciclo for (antes del print)
@@ -154,6 +157,7 @@ print(total)`,
     xp: 10,
     ejemplo: { n: 28 },
     bordes: [{ n: 2 }, { n: 7919 }, { n: 36 }],
+    normales: [{ n: 100 }, { n: 1001 }],
     plantilla: py`# Ya existe la variable n.
 divisores = []
 
@@ -187,6 +191,7 @@ print(*divisores)`,
     tolerancia: 0.01,
     ejemplo: { datos: [7, 1, 3, 10, 4, 3] },
     bordes: [{ datos: [4, 1, 3, 2, 5] }, { datos: [10, 2, 8, 4] }, { datos: [7, 7, 7, 7, 7, 7] }],
+    normales: [{ datos: [9, 2, 8, 5, 7] }, { datos: [55, 70, 70, 85, 40, 100, 63, 91] }],
     plantilla: py`# Ya existe la lista datos.
 
 `,
@@ -224,6 +229,7 @@ print(media, mediana)`,
     xp: 10,
     ejemplo: { numeros: [2, 15, 17, 1, 91, 97, 100] },
     bordes: [{ numeros: [1, 2, 3, 4, 9, 25, 49, 97, 121, 169, 289, 361, 529, 841, 961] }],
+    normales: [{ numeros: [11, 21, 33, 37, 51, 53, 57, 59, 87, 89, 1001, 7919] }, { numeros: [9973, 10000, 9999, 9991, 9967, 5, 6, 7, 8, 13] }],
     plantilla: py`# Ya existe la lista numeros.
 
 def es_primo(n):
@@ -276,6 +282,7 @@ print(*primos)`,
     xp: 15,
     ejemplo: { a: 252, b: 105 },
     bordes: [{ a: 17, b: 31 }, { a: 12, b: 36 }, { a: 840, b: 840 }],
+    normales: [{ a: 462, b: 1071 }, { a: 1000000, b: 999999 }],
     plantilla: py`# Ya existen a y b.
 x, y = a, b
 
@@ -311,6 +318,7 @@ print(mcd, mcm)`,
     xp: 15,
     ejemplo: { n: 30 },
     bordes: [{ n: 31 }, { n: 97 }, { n: 961 }],
+    normales: [{ n: 100 }, { n: 1000 }],
     plantilla: py`# Ya existe n.
 es_primo = [True] * (n + 1)
 es_primo[0] = False
@@ -354,6 +362,7 @@ print(*primos)`,
     xp: 15,
     ejemplo: { n: 6 },
     bordes: [{ n: 1 }, { n: 1024 }, { n: 27 }],
+    normales: [{ n: 7 }, { n: 77031 }],
     plantilla: py`# Ya existe n.
 pasos = 0
 maximo = n
@@ -396,6 +405,7 @@ print(pasos, maximo)`,
     xp: 15,
     ejemplo: { n: 13, b: 2 },
     bordes: [{ n: 1, b: 2 }, { n: 5, b: 7 }, { n: 64, b: 2 }, { n: 80, b: 9 }],
+    normales: [{ n: 100, b: 3 }, { n: 1000000, b: 8 }],
     plantilla: py`# Ya existen n y b.
 cifras = ""
 
@@ -424,6 +434,7 @@ print(cifras)`,
     xp: 15,
     ejemplo: { n: 360 },
     bordes: [{ n: 2 }, { n: 9973 }, { n: 1048576 }, { n: 100140049 }],
+    normales: [{ n: 84 }, { n: 600851475143 }],
     plantilla: py`# Ya existe n.
 factores = []
 d = 2
@@ -476,6 +487,7 @@ print(*factores)`,
     xp: 15,
     ejemplo: { n: 5 },
     bordes: [{ n: 0 }, { n: 1 }],
+    normales: [{ n: 10 }, { n: 60 }],
     plantilla: py`# Ya existe n.
 fila = [1]
 
@@ -516,6 +528,7 @@ print(*fila)`,
     xp: 15,
     ejemplo: { a: 3, b: 200, m: 13 },
     bordes: [{ a: 999999000, b: 123456789012345, m: 999999 }, { a: 3, b: 1000000000001, m: 2 }, { a: 7, b: 1, m: 5 }],
+    normales: [{ a: 7, b: 2026, m: 10 }, { a: 123456789, b: 1234567890123456, m: 1000000007 }],
     plantilla: py`# Ya existen a, b y m.
 resultado = 1
 base = a % m
@@ -561,6 +574,7 @@ print(resultado)`,
     xp: 20,
     ejemplo: { lista: [5, 1, 4, 2, 8] },
     bordes: [{ lista: [1, 2, 3, 4, 5, 6] }, { lista: [9, 8, 7, 6, 5, 4, 3, 2, 1] }, { lista: [3, 1, 3, 1, 2] }],
+    normales: [{ lista: [4, 2, 3, 1, 5] }, { lista: [42, 7, 19, 7, 88, 3, 56, 19, 0, 71, 25, 64] }],
     plantilla: py`# Ya existe lista.
 intercambios = 0
 
@@ -601,6 +615,7 @@ print(*lista)`,
     tolerancia: 0.0001,
     ejemplo: { k: 2 },
     bordes: [{ k: 0.25 }, { k: 0.002 }, { k: 1 }, { k: 1000000 }],
+    normales: [{ k: 10 }, { k: 0.5 }],
     plantilla: py`# Ya existe k.
 
 `,
@@ -632,6 +647,7 @@ print((bajo + alto) / 2)`,
     tolerancia: 0.01,
     ejemplo: { coef: [0, 0, 1], a: 0, b: 1, n: 4 },
     bordes: [{ coef: [1], a: 0, b: 5, n: 1 }, { coef: [0, 1], a: -2, b: 2, n: 3 }, { coef: [0, 0, 0, 1], a: -1, b: 2, n: 7 }],
+    normales: [{ coef: [0, 0, 1], a: 0, b: 1, n: 1000 }, { coef: [3, -2, 1], a: -3, b: 2, n: 50 }],
     plantilla: py`# Ya existen coef, a, b y n.
 
 def f(x):
@@ -681,6 +697,7 @@ print(h * suma)`,
     xp: 20,
     ejemplo: { A: [[1, 2], [3, 4]], B: [[5, 6], [7, 8]] },
     bordes: [{ A: [[5]], B: [[-3]] }, { A: [[1, 2, 3, 4, 5]], B: [[1], [2], [3], [4], [5]] }, { A: [[1], [2], [3]], B: [[4, 5, 6]] }],
+    normales: [{ A: [[1, 0, 2], [-1, 3, 1]], B: [[3, 1], [2, 1], [1, 0]] }, { A: [[2, -1, 0], [0, 4, 3], [5, 5, -2], [1, 0, 1]], B: [[1, 2, 0, -1, 3], [4, 0, 1, 2, -2], [0, 1, 3, 1, 1]] }],
     plantilla: py`# Ya existen las matrices A y B.
 m = len(A)
 n = len(B)
@@ -722,6 +739,7 @@ for fila in C:
     xp: 25,
     ejemplo: { n: 2 },
     bordes: [{ n: 1 }, { n: 3 }],
+    normales: [{ n: 4 }, { n: 6 }],
     plantilla: py`# Ya existe n.
 
 def hanoi(discos, origen, destino, apoyo):
@@ -767,6 +785,7 @@ hanoi(n, 1, 3, 2)`,
     xp: 30,
     ejemplo: { monto: 100, monedas: [10, 50, 100] },
     bordes: [{ monto: 3, monedas: [5, 10] }, { monto: 10, monedas: [1] }, { monto: 200, monedas: [1, 2, 5, 10, 20, 50, 100, 200] }],
+    normales: [{ monto: 20, monedas: [1, 5, 10] }, { monto: 500, monedas: [1, 2, 5, 10, 20, 50, 100, 200, 500] }],
     plantilla: py`# Ya existen monto y monedas.
 formas = [0] * (monto + 1)
 formas[0] = 1
@@ -807,6 +826,7 @@ print(formas[monto])`,
     tolerancia: 0.000001,
     ejemplo: { k: 4 },
     bordes: [{ k: 0 }, { k: 25 }],
+    normales: [{ k: 1 }, { k: 10 }],
     plantilla: py`# Ya existe k.
 p = 3
 P = 2 * 3 ** 0.5
@@ -843,6 +863,15 @@ const TEXTOS = { ...TEXTOS_1, ...TEXTOS_2, ...TEXTOS_3 };
 for (const p of PROBLEMAS) {
   if (!TEXTOS[p.id]) throw new Error(`Faltan los textos del desafío ${p.id}`);
   Object.assign(p, TEXTOS[p.id]);
+}
+
+// Las pruebas de Comprobar: siempre las mismas y en el mismo orden.
+// Primero el ejemplo, después los casos borde y al final dos casos normales.
+export function pruebasDe(problema) {
+  return [problema.ejemplo, ...(problema.bordes || []), ...(problema.normales || [])].map((v) => {
+    const vars = variablesCompletas(problema, v);
+    return { vars, esperada: problema.resolver(vars) };
+  });
 }
 
 // Variables completas de un problema (por si alguno agrega tablas fijas).

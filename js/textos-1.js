@@ -31,7 +31,7 @@ ${caja("resuelto", "Ejemplo resuelto", `
 </ol>
 <p>La hipotenusa mide 10. Y en la cancha: √(100² + 64²) = √14096 ≈ 118,73 metros. Cruzando en diagonal te ahorras unos 45 metros.</p>`)}
 <h3>Cómo funciona este curso</h3>
-<p>Cada desafío tiene teoría, un enunciado y un editor donde escribes Python. Con <b>Ejecutar ejemplo</b>, tu código corre con los datos del ejemplo para que veas si va bien. Con <b>Comprobar</b>, corre varias veces con datos nuevos que no has visto, incluidos algunos casos difíciles. Si todas las respuestas son correctas, el desafío queda resuelto y se desbloquea el siguiente.</p>
+<p>Cada desafío tiene teoría, un enunciado y un editor donde escribes Python. Con <b>Ejecutar ejemplo</b>, tu código corre con los datos del ejemplo para que veas si va bien. Con <b>Comprobar</b>, corre una vez por cada prueba de la lista que aparece en la pestaña Desafío: el ejemplo y algunos datos más. Las pruebas son siempre las mismas, así que la respuesta correcta de cada una no cambia. Si todas dan bien, el desafío queda resuelto y se desbloquea el siguiente.</p>
 <p>Al comprobar se revisan los números que imprime tu programa y su orden. Puedes acompañarlos de texto si quieres, pero no imprimas números de más.</p>
 <h3>Variables</h3>
 <p>Una variable es un nombre que guarda un valor. Se crea con un signo igual, y después puedes usar el nombre en vez del valor:</p>
@@ -40,7 +40,7 @@ largo = 100
 ancho = 64
 print(largo + ancho)   # 164
 `)}
-<p>En los desafíos, las variables con los datos <b>ya existen</b> cuando tu código empieza. En este se llaman <code>a</code> y <code>b</code>, y tú solo tienes que usarlas. Como cambian en cada prueba, tu código tiene que calcular con los nombres, nunca con los números del ejemplo:</p>
+<p>En los desafíos, las variables con los datos <b>ya existen</b> cuando tu código empieza. En este se llaman <code>a</code> y <code>b</code>, y tú solo tienes que usarlas. Como en cada prueba traen otros valores, tu código tiene que calcular con los nombres, nunca con los números del ejemplo:</p>
 ${codigo(py`
 # Bien: sirve para cualquier valor de a y b
 suma = a + b

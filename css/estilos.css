@@ -1624,6 +1624,153 @@ table.traza td:first-child {
   }
 }
 
+/* Lista de pruebas fijas (pestaña Desafío) */
+
+.lista-pruebas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.prueba-item {
+  border: 1px solid var(--borde-suave);
+  border-radius: 10px;
+  padding: 10px 12px 2px;
+}
+
+.prueba-item pre.code {
+  margin: 6px 0 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.prueba-item pre.code::-webkit-scrollbar {
+  display: none;
+}
+
+.prueba-nombre {
+  margin: 0;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prueba-marca {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--borde);
+  flex: none;
+}
+
+.prueba-estado {
+  font-weight: 400;
+  color: var(--texto-2);
+}
+
+.prueba-item[data-estado="bien"] {
+  border-color: var(--exito);
+}
+
+.prueba-item[data-estado="bien"] .prueba-marca {
+  background: var(--exito);
+}
+
+.prueba-item[data-estado="bien"] .prueba-estado {
+  color: var(--exito-texto);
+}
+
+.prueba-item[data-estado="mal"] {
+  border-color: var(--error);
+}
+
+.prueba-item[data-estado="mal"] .prueba-marca {
+  background: var(--error);
+}
+
+.prueba-item[data-estado="mal"] .prueba-estado {
+  color: var(--error-texto);
+}
+
+/* Resultado de Comprobar: una ficha por prueba */
+
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+
+.ficha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 40px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 18px;
+  border: 2px solid var(--borde);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.ficha .icono {
+  width: 16px;
+  height: 16px;
+}
+
+.ficha.bien {
+  border-color: var(--exito);
+  color: var(--exito-texto);
+}
+
+.ficha.mal {
+  border-color: var(--error);
+  color: var(--error-texto);
+}
+
+.ficha.sin-correr {
+  color: var(--tenue);
+  border-style: dashed;
+  cursor: default;
+}
+
+.ficha.elegida {
+  box-shadow: 0 0 0 3px var(--primario-suave);
+  border-color: var(--primario);
+}
+
+.ficha.mal.elegida {
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--superficie);
+}
+
+.ficha.bien.elegida {
+  background: var(--exito-texto);
+  border-color: var(--exito-texto);
+  color: var(--superficie);
+}
+
+.ficha:focus-visible {
+  outline: 3px solid var(--primario);
+  outline-offset: 2px;
+}
+
+.detalle-titulo {
+  margin: 12px 0 4px;
+  font-size: 15px;
+  font-weight: 900;
+}
+
 /* Editor y consola */
 
 .tarjeta.editor-caja {
