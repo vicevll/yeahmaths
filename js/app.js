@@ -1,5 +1,5 @@
-import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas, pruebasDe } from "./problemas.js?v=20261221i";
-import { comparar, explicarDiferencia } from "./verificar.js?v=20261221i";
+import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas, pruebasDe } from "./problemas.js?v=20261221j";
+import { comparar, explicarDiferencia } from "./verificar.js?v=20261221j";
 
 // ---------------------------------------------------------------------------
 // Configuración
@@ -37,7 +37,6 @@ const recortarTexto = (s, n) => {
 
 const ICONOS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  candado: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   derecha: '<path d="M9 6l6 6-6 6"/>',
   izquierda: '<path d="M15 6l-6 6 6 6"/>',
   play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
@@ -156,7 +155,7 @@ class Python {
   iniciar() {
     if (this.worker) return this.listo;
     this.cambiar("cargando");
-    this.worker = new Worker(new URL("./python-worker.js?v=20261221i", import.meta.url), { type: "module" });
+    this.worker = new Worker(new URL("./python-worker.js?v=20261221j", import.meta.url), { type: "module" });
     this.listo = new Promise((res, rej) => {
       this.worker.onmessage = (ev) => {
         const m = ev.data;
@@ -412,6 +411,7 @@ function avisoAlmacenamiento() {
 function vistaInicio() {
   document.title = "yeahmaths: matemáticas que se programan";
   marcarNav("inicio");
+  document.body.classList.add("en-inicio");
   const n = cantidadResueltos();
   const sig = siguientePendiente();
   const total = PROBLEMAS.length;
@@ -431,8 +431,8 @@ function vistaInicio() {
         const i = indice(p.id);
         const est = estadoDe(p, i);
         const esSig = sig && sig.id === p.id;
-        const marca =
-          est === "resuelto" ? icono("check") : est === "bloqueado" ? icono("candado") : esSig ? "siguiente" : est === "intentado" ? "intentado" : "";
+        // Un solo dato a la derecha: el estado si dice algo; si no, los XP.
+        const marca = est === "resuelto" ? icono("check") : esSig ? "siguiente" : est === "intentado" ? "intentado" : `${p.xp} XP`;
         return `
         <li>
           <a class="linea ${est}${esSig ? " es-siguiente" : ""}" href="#/p/${p.id}">
@@ -440,8 +440,7 @@ function vistaInicio() {
             <span class="linea-num">${numeroProblema(p)}</span>
             <span class="linea-titulo">${esc(p.titulo)}</span>
             <span class="linea-marca" aria-hidden="true">${marca}</span>
-            <span class="linea-xp">${p.xp} XP</span>
-            <span class="sr">${TEXTO_ESTADO[est]}</span>
+            <span class="sr">${p.xp} XP, ${TEXTO_ESTADO[est]}</span>
           </a>
         </li>`;
       })
@@ -451,7 +450,7 @@ function vistaInicio() {
       <div class="linea linea-unidad">
         <span class="margen" aria-hidden="true">${k === 0 ? "3." : ""}</span>
         <h2 id="unidad-${k + 1}" title="${esc(m.descripcion)}"><span aria-hidden="true"># </span>${esc(m.titulo)}</h2>
-        <span class="linea-xp">${hechos}/${del.length}</span>
+        <span class="linea-marca">${hechos}/${del.length}</span>
       </div>
       <ol>${filas}</ol>
     </section>`;
@@ -459,14 +458,20 @@ function vistaInicio() {
 
   app.innerHTML = `
   ${avisoAlmacenamiento()}
-  <div class="contenedor curso">
+  <div class="curso">
     <header class="portada">
-      <h1>Matemáticas que se programan</h1>
-      <p>Aprende Python desde cero resolviendo ${total} problemas, de Pitágoras a Arquímedes. La teoría, los ejemplos y el editor están aquí mismo.</p>
-      <div class="portada-accion">${accion}<span>${n} de ${total} resueltos</span></div>
+      <div class="portada-texto">
+        <h1>Matemáticas que se programan</h1>
+        <p>Aprende Python desde cero resolviendo ${total} problemas, de Pitágoras a Arquímedes.</p>
+      </div>
+      <div class="portada-accion">
+        ${accion}
+        <div class="barra-progreso" aria-hidden="true"><span style="width:${(100 * n) / total}%"></span></div>
+        <p>${n} de ${total} resueltos</p>
+      </div>
     </header>
     <div class="archivo-curso">${unidades}</div>
-    <p class="hito">Los números del margen son los decimales de π. ${hitoPi(n)}</p>
+    <p class="hito"><span>Los números del margen son los decimales de π. ${hitoPi(n)}</span><span>Tu progreso se guarda solo en este navegador.</span></p>
   </div>`;
 
   if (animar) {
@@ -1200,7 +1205,7 @@ function vistaProgreso() {
 function ruta() {
   const h = location.hash.replace(/^#/, "") || "/";
   const m = /^\/p\/([A-Z]{3})\/?$/.exec(h);
-  document.body.classList.remove("en-desafio", "sin-barra");
+  document.body.classList.remove("en-desafio", "en-inicio", "sin-barra");
   if (m) vistaProblema(m[1]);
   else if (h === "/progreso") vistaProgreso();
   else if (h === "/" || h === "") vistaInicio();

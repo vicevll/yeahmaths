@@ -5,9 +5,9 @@
 // Los textos (teoría, enunciado, datos, ejemplo explicado y "cuidado con")
 // están en textos-1.js, textos-2.js y textos-3.js, uno por capítulo.
 
-import { TEXTOS_1 } from "./textos-1.js?v=20261221i";
-import { TEXTOS_2 } from "./textos-2.js?v=20261221i";
-import { TEXTOS_3 } from "./textos-3.js?v=20261221i";
+import { TEXTOS_1 } from "./textos-1.js?v=20261221j";
+import { TEXTOS_2 } from "./textos-2.js?v=20261221j";
+import { TEXTOS_3 } from "./textos-3.js?v=20261221j";
 
 const py = String.raw;
 
