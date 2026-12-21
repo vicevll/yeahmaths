@@ -1,15 +1,27 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="claro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>yeahmaths: matemáticas que se programan</title>
   <meta name="description" content="Curso gratuito de Python desde cero aplicado a las matemáticas: algoritmos clásicos que resuelves programando en el navegador.">
-  <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23FFE45C'/%3E%3Ctext x='16' y='24' text-anchor='middle' font-family='Georgia,serif' font-size='22' font-style='italic' fill='%2314213D'%3E%CF%80%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FFFFFF" id="meta-tema">
+  <script>
+    // Aplica el tema antes de pintar la página, para que no parpadee.
+    (function () {
+      var t = "claro";
+      try {
+        t = localStorage.getItem("yeahmaths.tema") ||
+          (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro");
+      } catch (e) {}
+      document.documentElement.dataset.tema = t;
+      document.getElementById("meta-tema").content = t === "oscuro" ? "#12161F" : "#FFFFFF";
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231865F2'/%3E%3Cpath d='M9 11.5h14M13 11.5v11M19.5 11.5v8.5c0 1.6.9 2.4 2.4 2.1' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.css">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
@@ -17,12 +29,18 @@
   <a class="saltar" href="#app">Ir al contenido</a>
   <header class="barra">
     <div class="contenedor barra-interior">
-      <a class="marca" href="#/" aria-label="yeahmaths, índice">yeahmaths</a>
+      <a class="marca" href="#/" aria-label="yeahmaths, inicio del curso">
+        <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M9 11.5h14M13 11.5v11M19.5 11.5v8.5c0 1.6.9 2.4 2.4 2.1"/></svg>
+        <span class="marca-nombre">yeahmaths</span>
+      </a>
       <nav class="nav" aria-label="Principal">
-        <a href="#/" data-ruta="inicio">Índice</a>
+        <a href="#/" data-ruta="inicio">Curso</a>
         <a href="#/progreso" data-ruta="progreso">Mi progreso</a>
       </nav>
-      <a class="chip-nivel" href="#/progreso" id="chip-nivel" aria-label="Tu nivel"></a>
+      <div class="barra-derecha">
+        <a class="chip-nivel" href="#/progreso" id="chip-nivel" aria-label="Tu nivel"></a>
+        <button class="boton-icono" id="btn-tema" type="button" aria-label="Activar modo oscuro" title="Cambiar tema"></button>
+      </div>
     </div>
   </header>
 
