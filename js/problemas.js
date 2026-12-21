@@ -674,15 +674,18 @@ if n > 1:
 print(*factores)`,
     dato: "Multiplicar dos primos grandes es fácil, pero factorizar el resultado es tan difícil que buena parte de la seguridad de internet (el cifrado RSA) depende de eso.",
     generar() {
-      let n = 1;
-      const k = azar.int(2, 6);
-      for (let i = 0; i < k; i++) n *= azar.pick(PRIMOS_CHICOS);
-      if (Math.random() < 0.5) {
-        let p;
-        do p = azar.int(1000, 50000); while (!esPrimo(p));
-        n *= p;
-      }
-      if (n < 2) n = 2;
+      // n se mantiene bajo 10^12 para que JavaScript lo guarde exacto.
+      let n;
+      do {
+        n = 1;
+        const k = azar.int(2, 6);
+        for (let i = 0; i < k; i++) n *= azar.pick(PRIMOS_CHICOS);
+        if (Math.random() < 0.5) {
+          let p;
+          do p = azar.int(1000, 50000); while (!esPrimo(p));
+          n *= p;
+        }
+      } while (n < 2 || n > 1e12);
       return { vars: { n }, texto: String(n) };
     },
     resolver: ({ n }) => {
