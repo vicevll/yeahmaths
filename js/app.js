@@ -1,5 +1,5 @@
-import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js";
-import { comparar, explicarDiferencia } from "./verificar.js";
+import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221a";
+import { comparar, explicarDiferencia } from "./verificar.js?v=20261221a";
 
 // ---------------------------------------------------------------------------
 // Configuración
@@ -192,7 +192,7 @@ class Python {
   iniciar() {
     if (this.worker) return this.listo;
     this.cambiar("cargando");
-    this.worker = new Worker(new URL("./python-worker.js", import.meta.url), { type: "module" });
+    this.worker = new Worker(new URL("./python-worker.js?v=20261221a", import.meta.url), { type: "module" });
     this.listo = new Promise((res, rej) => {
       this.worker.onmessage = (ev) => {
         const m = ev.data;

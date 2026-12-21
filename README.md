@@ -42,3 +42,5 @@ Cada problema en `js/problemas.js` tiene:
 Si agregas problemas, agrega también los decimales de π que correspondan al final de `DECIMALES`.
 
 Para probar localmente basta con servir la carpeta, por ejemplo con `python3 -m http.server`, y abrir `http://localhost:8000`.
+
+Cada vez que publiques cambios, actualiza el número de versión (`?v=...`) en `index.html`, en los `import` de `js/app.js` y en `js/python-worker.js`. Así los navegadores cargan los archivos nuevos en vez de los guardados en caché.
