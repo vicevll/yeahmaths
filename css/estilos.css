@@ -1662,6 +1662,32 @@ pre.code {
   background: var(--superficie);
 }
 
+.datos-prueba {
+  margin-top: 12px;
+}
+
+.datos-prueba h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--texto-2);
+  margin: 0 0 6px;
+}
+
+.datos-prueba pre {
+  margin: 0;
+  max-height: 160px;
+  font-size: 12.5px;
+  background: var(--superficie);
+}
+
+.aviso-ejemplo {
+  margin: 10px 0 0 !important;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--aviso-suave);
+  color: var(--texto);
+}
+
 .datos-usados {
   margin-top: 10px;
 }

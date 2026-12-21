@@ -94,6 +94,7 @@ print(area)
 `)}
 <p>Lo que va después de <code>#</code> es un comentario: Python lo ignora.</p>`,
     enunciado: `<p>Los catetos de un triángulo rectángulo miden <code>a</code> y <code>b</code>. Imprime cuánto mide la hipotenusa.</p>
+<p>Ojo: <code>a</code> y <code>b</code> valen 3 y 4 solo en el ejemplo. Al comprobar se prueban otros valores, así que calcula con las variables, no con los números.</p>
 <p>Basta con 2 decimales: puedes imprimir el número completo o redondearlo.</p>`,
     tolerancia: 0.01,
     ejemplo: { a: 3, b: 4 },

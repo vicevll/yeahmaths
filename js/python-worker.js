@@ -1,7 +1,7 @@
 // Worker que corre Python (Pyodide) fuera de la página, para que un ciclo
 // infinito no congele la interfaz: si tarda demasiado, la página lo termina.
 
-import { PY_SETUP } from "./python-setup.js?v=20261221d";
+import { PY_SETUP } from "./python-setup.js?v=20261221e";
 
 let ejecutar = null;
 

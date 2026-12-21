@@ -1,5 +1,5 @@
-import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221d";
-import { comparar, explicarDiferencia } from "./verificar.js?v=20261221d";
+import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221e";
+import { comparar, explicarDiferencia } from "./verificar.js?v=20261221e";
 
 // ---------------------------------------------------------------------------
 // Configuración
@@ -192,7 +192,7 @@ class Python {
   iniciar() {
     if (this.worker) return this.listo;
     this.cambiar("cargando");
-    this.worker = new Worker(new URL("./python-worker.js?v=20261221d", import.meta.url), { type: "module" });
+    this.worker = new Worker(new URL("./python-worker.js?v=20261221e", import.meta.url), { type: "module" });
     this.listo = new Promise((res, rej) => {
       this.worker.onmessage = (ev) => {
         const m = ev.data;
@@ -694,6 +694,9 @@ function vistaProblema(id) {
   document.body.classList.add("en-desafio");
   const varsEjemplo = variablesCompletas(p, p.ejemplo);
   const salidaEjemplo = p.resolver(varsEjemplo);
+  // Nombres de las variables del desafío, como "<code>a</code> y <code>b</code>".
+  const nombres = Object.keys(p.ejemplo).map((k) => `<code>${esc(k)}</code>`);
+  const listaNombres = nombres.length > 1 ? `${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}` : nombres[0];
   const vistas = Math.min(estado.pistas[p.id] || 0, p.pistas.length);
   const codigoInicial = estado.codigo[p.id] ?? p.plantilla;
   const pestanaInicial = resuelto(p.id) || estado.codigo[p.id] !== undefined ? "desafio" : "teoria";
@@ -929,7 +932,7 @@ function vistaProblema(id) {
       resultado.innerHTML = `
       <div class="resultado bien">
         <h3>Coincide con la salida esperada del ejemplo</h3>
-        <p>Ahora presiona <b>Comprobar</b> para probar tu código con datos nuevos y algunos casos difíciles.</p>
+        <p>Ahora presiona <b>Comprobar</b>. Tu código se va a probar con otros valores de ${listaNombres}, así que tiene que usar las variables y no los números del ejemplo.</p>
       </div>`;
     } else {
       resultado.innerHTML = `
@@ -940,9 +943,11 @@ function vistaProblema(id) {
     }
   }
 
-  // Comprobar: dos conjuntos de datos al azar y todos los casos borde del desafío.
+  // Comprobar: primero los casos fijos del desafío (siempre los mismos, así un
+  // código que falla muestra siempre el mismo caso) y después dos conjuntos
+  // de datos al azar, para que no sirva copiar respuestas.
   function armarPruebas() {
-    const lista = [p.generar().vars, p.generar().vars, ...(p.bordes || [])];
+    const lista = [...(p.bordes || []), p.generar().vars, p.generar().vars];
     return lista.map((v) => {
       const vars = variablesCompletas(p, v);
       return { vars, esperada: p.resolver(vars) };
@@ -961,21 +966,31 @@ function vistaProblema(id) {
     guardar();
     actualizarPuntos();
     const { r, prueba, indice, todas } = res;
-    const cual = `Falló la prueba ${indice + 1} de ${todas}.`;
+    const fijas = (p.bordes || []).length;
+    const tipo = indice < fijas ? "una de las pruebas fijas" : "una prueba con datos al azar";
+    const cual = `Falló la prueba ${indice + 1} de ${todas} (${tipo}).`;
     if (res.ok) exito(btnEnviar);
     else if (r.error) {
-      resultado.innerHTML = htmlError(r.error, todas > 1 ? cual : "") + datosUsados(prueba.vars);
+      resultado.innerHTML = htmlError(r.error, todas > 1 ? cual : "") + bloqueDatos(prueba.vars);
     } else {
+      // ¿El programa imprimió lo mismo que en el ejemplo aunque los datos son otros?
+      const igualAlEjemplo =
+        comparar(r.salida, salidaEjemplo, p.tolerancia).ok && !comparar(salidaEjemplo, prueba.esperada, p.tolerancia).ok;
+      const avisoEjemplo = igualAlEjemplo
+        ? `<p class="aviso-ejemplo"><b>Ojo:</b> tu programa imprimió lo mismo que en el ejemplo, aunque estos datos son otros. ¿Escribiste los números del ejemplo en vez de usar ${nombres.length > 1 ? "las variables" : "la variable"} ${listaNombres}? Tu código tiene que calcular con las variables, porque cambian en cada prueba.</p>`
+        : "";
       resultado.innerHTML = `
       <div class="resultado error" role="alert">
         <h3>Todavía no: hay un caso en que la respuesta no es correcta</h3>
         <p>${esc(cual)} ${esc(explicarDiferencia(r.salida, prueba.esperada, cmp))}</p>
+        ${avisoEjemplo}
+        ${bloqueDatos(prueba.vars)}
         <div class="comparar">
-          <div><h4>Tu salida</h4><pre class="code">${esc(recortar(r.salida) || "(nada)")}</pre></div>
-          <div><h4>Salida correcta</h4><pre class="code">${esc(recortar(prueba.esperada))}</pre></div>
+          <div><h4>Tu programa imprimió</h4><pre class="code">${esc(recortar(r.salida) || "(nada)")}</pre></div>
+          <div><h4>La respuesta correcta era</h4><pre class="code">${esc(recortar(prueba.esperada))}</pre></div>
         </div>
-        <p class="nota">Cada vez que compruebas se usan datos distintos, así que copiar esta salida no sirve: hay que arreglar el código. Abajo puedes ver los datos de esta prueba.</p>
-      </div>${datosUsados(prueba.vars)}`;
+        <p class="nota">Las primeras pruebas son siempre las mismas; las dos últimas usan datos al azar que cambian cada vez que compruebas.</p>
+      </div>`;
     }
     resultado.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -1039,8 +1054,8 @@ function vistaProblema(id) {
     return t.length > n ? t.slice(0, n) + "…" : t;
   };
 
-  function datosUsados(vars) {
-    return `<details class="datos-usados"><summary>Ver los datos de esta prueba</summary><pre class="code">${esc(recortar(variablesComoCodigo(vars), 3000))}</pre></details>`;
+  function bloqueDatos(vars) {
+    return `<div class="datos-prueba"><h4>Con estos datos</h4><pre class="code">${esc(recortar(variablesComoCodigo(vars), 1500))}</pre></div>`;
   }
 
   btnEjecutar.addEventListener("click", ejecutarEjemplo);
