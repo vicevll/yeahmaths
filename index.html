@@ -1,46 +1,29 @@
 <!DOCTYPE html>
-<html lang="es" data-tema="claro">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>yeahmaths: matemáticas que se programan</title>
   <meta name="description" content="Curso gratuito de Python desde cero aplicado a las matemáticas: algoritmos clásicos que resuelves programando en el navegador.">
-  <meta name="theme-color" content="#FFFFFF" id="meta-tema">
-  <script>
-    // Aplica el tema antes de pintar la página, para que no parpadee.
-    (function () {
-      var t = "claro";
-      try {
-        t = localStorage.getItem("yeahmaths.tema") ||
-          (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro");
-      } catch (e) {}
-      document.documentElement.dataset.tema = t;
-      document.getElementById("meta-tema").content = t === "oscuro" ? "#12161F" : "#FFFFFF";
-    })();
-  </script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231865F2'/%3E%3Cpath d='M9 11.5h14M13 11.5v11M19.5 11.5v8.5c0 1.6.9 2.4 2.4 2.1' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1b1d24">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231b1d24'/%3E%3Cpath d='M7 10.5h18M12 10.5v13M20 10.5v10c0 2 1 3 3 2.6' stroke='%23f2cf66' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lato:ital,wght@0,400;0,700;0,900;1,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/lib/codemirror.css">
-  <link rel="stylesheet" href="css/estilos.css?v=20261221h">
+  <link rel="stylesheet" href="css/estilos.css?v=20261221i">
 </head>
 <body>
   <a class="saltar" href="#app">Ir al contenido</a>
   <header class="barra">
     <div class="contenedor barra-interior">
-      <a class="marca" href="#/" aria-label="yeahmaths, inicio del curso">
-        <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M9 11.5h14M13 11.5v11M19.5 11.5v8.5c0 1.6.9 2.4 2.4 2.1"/></svg>
-        <span class="marca-nombre">yeahmaths</span>
-      </a>
+      <a class="marca" href="#/" aria-label="yeahmaths, inicio del curso"><span class="marca-pi" aria-hidden="true">π</span>yeahmaths</a>
       <nav class="nav" aria-label="Principal">
         <a href="#/" data-ruta="inicio">Curso</a>
-        <a href="#/progreso" data-ruta="progreso">Mi progreso</a>
+        <a href="#/progreso" data-ruta="progreso">Progreso</a>
       </nav>
-      <div class="barra-derecha">
-        <a class="chip-nivel" href="#/progreso" id="chip-nivel" aria-label="Tu nivel"></a>
-        <button class="boton-icono" id="btn-tema" type="button" aria-label="Activar modo oscuro" title="Cambiar tema"></button>
-      </div>
+      <a class="chip-nivel" href="#/progreso" id="chip-nivel" aria-label="Tu nivel"></a>
     </div>
   </header>
 
@@ -48,7 +31,7 @@
 
   <footer class="pie">
     <div class="contenedor">
-      <p>yeahmaths es un curso libre de programación aplicada a las matemáticas, pensado para quienes empiezan desde cero con Python. Tu progreso se guarda solo en este navegador.</p>
+      <p>Tu progreso se guarda solo en este navegador.</p>
     </div>
   </footer>
 
@@ -56,6 +39,6 @@
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/mode/python/python.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/addon/edit/matchbrackets.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.20/addon/edit/closebrackets.js"></script>
-  <script type="module" src="js/app.js?v=20261221h"></script>
+  <script type="module" src="js/app.js?v=20261221i"></script>
 </body>
 </html>

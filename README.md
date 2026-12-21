@@ -8,7 +8,7 @@ Curso de **programación aplicada a las matemáticas**, con Python desde cero: r
 
 - 20 problemas en 3 capítulos: *Python con números*, *Números y patrones* y *Algoritmos clásicos*.
 - Cada desafío trae teoría, un enunciado, un ejemplo y pistas, con una barra fija para ejecutar el ejemplo y comprobar.
-- Tiene modo oscuro opcional (botón de la luna arriba a la derecha); la primera vez sigue el tema del sistema.
+- Diseño minimalista de editor de código, solo en modo oscuro.
 - El código se escribe y se ejecuta en el navegador: Python corre con [Pyodide](https://pyodide.org) dentro de un Web Worker, así que no hay que instalar nada. Un código que tarda más de 10 segundos se detiene.
 - **Ejecutar con el ejemplo** prueba el código con los datos del ejemplo. **Enviar solución** lo prueba con datos nuevos generados al azar.
 - Cada problema resuelto suma XP, desbloquea el siguiente y calcula un decimal más de π en la portada. Los niveles son los conjuntos de números: ℕ, ℤ, ℚ, ℝ, ℂ y ℍ.
