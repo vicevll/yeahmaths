@@ -1329,10 +1329,10 @@ pre.code {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
-  margin-top: 18px;
+  margin-top: 4px;
 }
 
-.ejemplo h3,
+.ejemplo h4,
 .despues h3,
 .comparar h4 {
   font-size: 14px;
@@ -1415,6 +1415,213 @@ pre.code {
 
 .dato p {
   margin: 4px 0 0;
+}
+
+/* Cajas de la teoría: situación, ejemplo resuelto y error común */
+
+.caja {
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 18px 0;
+  border: 1px solid transparent;
+}
+
+.caja > :last-child {
+  margin-bottom: 0;
+}
+
+.caja-titulo {
+  font-weight: 900;
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+
+.prosa .caja p,
+.prosa .caja li {
+  max-width: none;
+}
+
+.caja.situacion {
+  background: var(--primario-suave);
+}
+
+.caja.situacion .caja-titulo {
+  color: var(--primario-texto);
+}
+
+.caja.resuelto {
+  background: var(--superficie);
+  border-color: var(--borde);
+  border-left: 4px solid var(--exito);
+}
+
+.caja.resuelto .caja-titulo {
+  color: var(--exito-texto);
+}
+
+.caja.error-comun {
+  background: var(--error-suave);
+}
+
+.caja.error-comun .caja-titulo {
+  color: var(--error-texto);
+}
+
+.caja pre.code {
+  background: var(--superficie);
+}
+
+.caja.resuelto pre.code {
+  background: var(--codigo-fondo);
+}
+
+/* Tablas de seguimiento paso a paso */
+
+.traza-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 10px 0 12px;
+}
+
+.traza-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+table.traza {
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  min-width: 60%;
+}
+
+table.traza th,
+table.traza td {
+  border: 1px solid var(--borde);
+  padding: 6px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+table.traza th {
+  background: var(--codigo-fondo);
+  font-weight: 700;
+  color: var(--texto-2);
+}
+
+table.traza td:first-child {
+  font-weight: 700;
+}
+
+/* Secciones de la pestaña Desafío */
+
+.seccion-titulo {
+  font-size: 17px;
+  font-weight: 900;
+  margin: 26px 0 8px;
+}
+
+.nota-datos {
+  color: var(--texto-2);
+  margin: 0 0 10px;
+  max-width: 68ch;
+}
+
+.lista-datos {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.var-dato {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: baseline;
+  background: var(--codigo-fondo);
+  border: 1px solid var(--borde-suave);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.var-dato dt code {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primario-texto);
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.var-dato dd {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.var-desc {
+  font-weight: 700;
+}
+
+.var-rango {
+  color: var(--texto-2);
+  font-size: 14.5px;
+}
+
+.que-imprimir {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--exito);
+  background: var(--exito-suave);
+  border-radius: 0 10px 10px 0;
+  max-width: 68ch;
+}
+
+.explicacion {
+  margin-top: 14px;
+}
+
+.lista-cuidado {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.lista-cuidado li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 68ch;
+}
+
+.prosa code,
+.lista-cuidado code,
+.que-imprimir code {
+  white-space: nowrap;
+}
+
+.lista-cuidado .icono {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  color: var(--aviso-texto);
+}
+
+@media (max-width: 759px) {
+  .caja {
+    padding: 12px;
+  }
+
+  table.traza {
+    font-size: 12.5px;
+  }
+
+  table.traza th,
+  table.traza td {
+    padding: 4px 6px;
+  }
 }
 
 /* Editor y consola */

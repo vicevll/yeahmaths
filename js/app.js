@@ -1,5 +1,5 @@
-import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221e";
-import { comparar, explicarDiferencia } from "./verificar.js?v=20261221e";
+import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221f";
+import { comparar, explicarDiferencia } from "./verificar.js?v=20261221f";
 
 // ---------------------------------------------------------------------------
 // Configuración
@@ -27,6 +27,8 @@ const btnTema = document.getElementById("btn-tema");
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
 // ---------------------------------------------------------------------------
 // Íconos
 
@@ -43,6 +45,7 @@ const ICONOS = {
   libro: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/>',
   codigo: '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
   trofeo: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/>',
+  alerta: '<path d="M12 4L2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17.2v.1"/>',
 };
 
 const icono = (n, clase = "") =>
@@ -192,7 +195,7 @@ class Python {
   iniciar() {
     if (this.worker) return this.listo;
     this.cambiar("cargando");
-    this.worker = new Worker(new URL("./python-worker.js?v=20261221e", import.meta.url), { type: "module" });
+    this.worker = new Worker(new URL("./python-worker.js?v=20261221f", import.meta.url), { type: "module" });
     this.listo = new Promise((res, rej) => {
       this.worker.onmessage = (ev) => {
         const m = ev.data;
@@ -723,16 +726,40 @@ function vistaProblema(id) {
         <section class="tarjeta panel" role="tabpanel" id="panel-desafio" aria-labelledby="tab-desafio">
           <h2 class="panel-titulo">Tu desafío</h2>
           <div class="prosa">${p.enunciado}</div>
+          <h3 class="seccion-titulo">Datos que recibes</h3>
+          <p class="nota-datos">Estas variables ya existen cuando tu código empieza. En cada prueba traen valores distintos, así que calcula con sus nombres.</p>
+          <dl class="lista-datos">
+            ${p.datos
+              .map(
+                ([nombre, valores, descripcion]) => `
+            <div class="var-dato">
+              <dt><code>${esc(nombre)}</code></dt>
+              <dd>
+                <span class="var-desc">${esc(mayuscula(descripcion))}.</span>
+                <span class="var-rango">${esc(mayuscula(valores))}.</span>
+              </dd>
+            </div>`
+              )
+              .join("")}
+          </dl>
+          <h3 class="seccion-titulo">Qué debes imprimir</h3>
+          <p class="que-imprimir">${p.salida}</p>
+          <h3 class="seccion-titulo">Ejemplo paso a paso</h3>
           <div class="ejemplo">
             <div>
-              <h3>Datos del ejemplo</h3>
+              <h4>Datos del ejemplo</h4>
               <pre class="code">${esc(variablesComoCodigo(varsEjemplo))}</pre>
             </div>
             <div>
-              <h3>Salida esperada</h3>
+              <h4>Salida esperada</h4>
               <pre class="code salida-esperada">${esc(salidaEjemplo)}</pre>
             </div>
           </div>
+          <div class="prosa explicacion">${p.explicacion}</div>
+          <h3 class="seccion-titulo">Cuidado con</h3>
+          <ul class="lista-cuidado">
+            ${p.cuidado.map((t) => `<li>${icono("alerta")}<span>${t}</span></li>`).join("")}
+          </ul>
           <div class="pistas" id="pistas" ${vistas ? "" : "hidden"}>
             <h3>${icono("pista")}Pistas</h3>
             <ol id="lista-pistas">${p.pistas.slice(0, vistas).map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
