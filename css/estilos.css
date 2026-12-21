@@ -2424,8 +2424,24 @@ body.en-desafio {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--aire-arriba) 16px 32px 4px;
+  padding: var(--aire-arriba) 6px 32px 4px;
   margin-left: -4px;
+}
+
+/* Se puede desplazar con la rueda, el dedo o el teclado, pero sin mostrar la barra. */
+.en-desafio .col-izq,
+.en-desafio .panel-salida,
+.en-desafio #salida,
+.en-desafio .puntos {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.en-desafio .col-izq::-webkit-scrollbar,
+.en-desafio .panel-salida::-webkit-scrollbar,
+.en-desafio #salida::-webkit-scrollbar,
+.en-desafio .puntos::-webkit-scrollbar {
+  display: none;
 }
 
 /* Las pestañas quedan pegadas al borde superior de la lección al desplazarla. */

@@ -1,5 +1,5 @@
-import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221b";
-import { comparar, explicarDiferencia } from "./verificar.js?v=20261221b";
+import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221c";
+import { comparar, explicarDiferencia } from "./verificar.js?v=20261221c";
 
 // ---------------------------------------------------------------------------
 // Configuración
@@ -192,7 +192,7 @@ class Python {
   iniciar() {
     if (this.worker) return this.listo;
     this.cambiar("cargando");
-    this.worker = new Worker(new URL("./python-worker.js?v=20261221b", import.meta.url), { type: "module" });
+    this.worker = new Worker(new URL("./python-worker.js?v=20261221c", import.meta.url), { type: "module" });
     this.listo = new Promise((res, rej) => {
       this.worker.onmessage = (ev) => {
         const m = ev.data;
@@ -415,6 +415,7 @@ function crearEditor(contenedor, valor, { alCambiar, alEjecutar }) {
       matchBrackets: true,
       autoCloseBrackets: true,
       lineWrapping: true,
+      scrollbarStyle: "null", // el editor se desplaza igual, pero sin barra visible
       screenReaderLabel: "Editor de código Python",
       extraKeys: {
         Tab: (c) => (c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    ", "end")),
