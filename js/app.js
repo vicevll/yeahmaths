@@ -1,24 +1,23 @@
-import { PROBLEMAS, MODULOS, LECTURA, variablesCompletas } from "./problemas.js";
+import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js";
 import { comparar, explicarDiferencia } from "./verificar.js";
 
 // ---------------------------------------------------------------------------
 // Configuración
 
 const PYODIDE_BASE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
-const CLAVE = "codon.progreso.v1";
+const CLAVE = "yeahmaths.progreso.v1";
 const LIMITE_MS = 10000;
 
-const COLORES = { A: "#1F9D55", C: "#2563EB", G: "#D08700", T: "#DC2626", N: "#A3ACB9" };
-
-const NIVELES = [
-  { xp: 0, nombre: "Nucleótido" },
-  { xp: 40, nombre: "Codón" },
-  { xp: 100, nombre: "Gen" },
-  { xp: 170, nombre: "Cromosoma" },
-  { xp: 250, nombre: "Genoma" },
-];
+// Los niveles son los conjuntos de números, de los naturales a los cuaterniones.
 const XP_TOTAL = PROBLEMAS.reduce((t, p) => t + p.xp, 0);
-NIVELES.push({ xp: XP_TOTAL, nombre: "Genoma completo" });
+const NIVELES = [
+  { xp: 0, simbolo: "ℕ", nombre: "Natural" },
+  { xp: 40, simbolo: "ℤ", nombre: "Entero" },
+  { xp: 100, simbolo: "ℚ", nombre: "Racional" },
+  { xp: 180, simbolo: "ℝ", nombre: "Real" },
+  { xp: 270, simbolo: "ℂ", nombre: "Complejo" },
+  { xp: XP_TOTAL, simbolo: "ℍ", nombre: "Cuaternión" },
+];
 
 const app = document.getElementById("app");
 const chip = document.getElementById("chip-nivel");
@@ -36,7 +35,7 @@ const estadoNuevo = () => ({
   codigo: {}, // id -> borrador
   pistas: {}, // id -> pistas vistas
   modoLibre: false,
-  recien: null, // último resuelto, para animarlo en el inicio
+  recien: null, // último resuelto, para animar su decimal en el inicio
 });
 
 let almacenamientoOk = true;
@@ -77,6 +76,11 @@ const xpActual = () => PROBLEMAS.reduce((t, p) => t + (resuelto(p.id) ? p.xp : 0
 const cantidadResueltos = () => PROBLEMAS.filter((p) => resuelto(p.id)).length;
 const siguientePendiente = () => PROBLEMAS.find((p, i) => !resuelto(p.id) && desbloqueado(i)) || null;
 const moduloDe = (p) => MODULOS.find((m) => m.id === p.modulo);
+const numeroCapitulo = (p) => MODULOS.indexOf(moduloDe(p)) + 1;
+const numeroProblema = (p) => {
+  const delCap = PROBLEMAS.filter((q) => q.modulo === p.modulo);
+  return `${numeroCapitulo(p)}.${delCap.indexOf(p) + 1}`;
+};
 
 function nivelDe(xp) {
   let k = 0;
@@ -99,8 +103,8 @@ function pintarChip() {
   const xp = xpActual();
   const n = nivelDe(xp);
   chip.innerHTML = `
-    <span class="chip-nombre">${esc(n.actual.nombre)}</span>
-    <span class="chip-xp">${xp} XP</span>
+    <span class="chip-simbolo" aria-hidden="true">${n.actual.simbolo}</span>
+    <span class="chip-texto"><span class="chip-nombre">${esc(n.actual.nombre)}</span><span class="chip-xp">${xp} XP</span></span>
     <span class="chip-barra" aria-hidden="true"><span style="width:${Math.round(n.progreso * 100)}%"></span></span>`;
   chip.setAttribute("aria-label", `Nivel ${n.actual.nombre}, ${xp} XP. Ver mi progreso`);
 }
@@ -195,9 +199,9 @@ const ESTADOS_PY = {
 
 const EXPLICACIONES = {
   SyntaxError:
-    "Python no entiende cómo está escrita esta línea. Revisa los paréntesis, las comillas y los dos puntos (:) al final de las líneas con if, for o def.",
+    "Python no entiende cómo está escrita esta línea. Revisa los paréntesis, las comillas y los dos puntos (:) al final de las líneas con if, for, while o def.",
   IndentationError:
-    "Hay un problema de sangría. Las líneas dentro de un for, if o def deben ir corridas 4 espacios a la derecha, y las demás deben quedar alineadas con el resto.",
+    "Hay un problema de sangría. Las líneas dentro de un for, while, if o def deben ir corridas 4 espacios a la derecha, y las demás deben quedar alineadas con el resto.",
   TabError: "Mezclaste tabulaciones y espacios para la sangría. Usa solo espacios (la tecla Tab del editor pone 4).",
   NameError:
     "Usaste un nombre que Python no conoce. ¿Está bien escrito? Las mayúsculas y minúsculas importan, y los textos van entre comillas.",
@@ -207,14 +211,16 @@ const EXPLICACIONES = {
   IndexError: "Intentaste usar una posición que no existe. Las posiciones parten en 0 y la última es len(...) − 1.",
   KeyError: "Buscaste en un diccionario una clave que no está.",
   ZeroDivisionError: "Dividiste por cero.",
-  ValueError: "El valor no sirve para esa operación, por ejemplo int(\"hola\").",
+  ValueError: "El valor no sirve para esa operación, por ejemplo int(\"hola\") o la raíz de un número negativo.",
   AttributeError: "Ese tipo de dato no tiene el método o atributo que usaste. Revisa cómo lo escribiste.",
   ModuleNotFoundError: "Ese módulo no está disponible aquí. Para este curso basta con Python normal, sin instalar nada.",
   ImportError: "Ese módulo no está disponible aquí. Para este curso basta con Python normal, sin instalar nada.",
-  RecursionError: "Una función se llamó a sí misma demasiadas veces.",
-  MemoryError: "Tu código usó demasiada memoria.",
+  RecursionError:
+    "Una función se llamó a sí misma demasiadas veces. ¿Tiene un caso base que detenga la recursión, y cada llamada se acerca a él?",
+  OverflowError: "Un número decimal se hizo demasiado grande para Python.",
+  MemoryError: "Tu código usó demasiada memoria. Si estás calculando una potencia gigante, usa un algoritmo que tome el resto en cada paso.",
   Tiempo:
-    "Tu código tardó más de 10 segundos y se detuvo. ¿Hay un ciclo que nunca termina? Revisa las condiciones de tus while.",
+    "Tu código tardó más de 10 segundos y se detuvo. Puede que haya un ciclo while que nunca termina, o una cuenta demasiado grande, como elevar a un exponente gigante sin tomar el resto en cada paso.",
 };
 
 function htmlError(err) {
@@ -239,126 +245,59 @@ function pyRepr(v, { corto = true } = {}) {
   }
   if (typeof v === "number") return String(v);
   if (Array.isArray(v)) {
-    const items = corto && v.length > 12 ? [...v.slice(0, 12).map((x) => pyRepr(x)), "..."] : v.map((x) => pyRepr(x));
+    const items = corto && v.length > 16 ? [...v.slice(0, 16).map((x) => pyRepr(x)), "..."] : v.map((x) => pyRepr(x));
     return `[${items.join(", ")}]`;
   }
   if (v && typeof v === "object") {
-    const entradas = Object.entries(v);
-    const lista = corto ? entradas.slice(0, 4) : entradas;
-    const partes = lista.map(([k, x]) => `${JSON.stringify(k)}: ${pyRepr(x)}`);
-    if (corto && entradas.length > 4) partes.push("...");
+    const partes = Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${pyRepr(x)}`);
     return `{${partes.join(", ")}}`;
   }
   return String(v);
 }
 
-function variablesComoCodigo(vars) {
-  return Object.entries(vars)
-    .map(([k, v]) => {
-      const r = pyRepr(v);
-      const nota = v && typeof v === "object" && !Array.isArray(v) ? `   # ${Object.keys(v).length} entradas` : "";
-      return `${k} = ${r}${nota}`;
-    })
+const variablesComoCodigo = (vars) =>
+  Object.entries(vars)
+    .map(([k, v]) => `${k} = ${pyRepr(v)}`)
     .join("\n");
-}
 
 // ---------------------------------------------------------------------------
-// Cromatograma: la secuencia que se va leyendo
+// π: cada problema resuelto revela un decimal
 
-function semilla(a) {
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+function hitoPi(n) {
+  if (n === DECIMALES.length)
+    return `<b>Calculaste los ${n} decimales.</b> La NASA usa 15 para navegar sondas por el sistema solar, y con menos de 40 ya se podría medir el contorno del universo observable con un error del tamaño de un átomo.`;
+  if (n >= 15) return "Con 15 decimales tienes lo mismo que usa la NASA para navegar sondas por el sistema solar.";
+  if (n >= 7)
+    return "Con 7 decimales igualas a Zu Chongzhi, que en el siglo V calculó π con una precisión que nadie superó durante casi mil años.";
+  if (n >= 2) return "Ya tienes 3.14: la precisión que logró Arquímedes hacia el año 250 a. C. con polígonos de 96 lados.";
+  if (n === 1) return "Primer decimal calculado. Cada problema que resuelves agrega el siguiente.";
+  return "Cada problema que resuelves calcula un decimal más de π. Resuelve el primero para empezar.";
 }
 
-function cromatograma({ animar = null } = {}) {
-  const N = PROBLEMAS.length;
-  const dx = 42, margen = 30;
-  const W = margen * 2 + dx * (N - 1), H = 176, base = 156, alto = 100;
-  const rnd = semilla(1202);
-  const siguiente = siguientePendiente();
-
-  const posiciones = PROBLEMAS.map((p, i) => {
-    const x = margen + i * dx;
-    const llamada = resuelto(p.id) ? LECTURA[i] : null;
-    const picos = {};
-    for (const b of "ACGT") {
-      const r1 = rnd(), r2 = rnd(), r3 = rnd();
-      if (llamada === b) picos[b] = { h: 0.78 + r1 * 0.22, off: (r2 - 0.5) * 3, s: 6.5 + r3 * 1.5, principal: true };
-      else if (llamada) picos[b] = { h: 0.03 + r1 * 0.07, off: (r2 - 0.5) * 12, s: 6 + r3 * 3 };
-      else picos[b] = { h: 0.1 + r1 * 0.22, off: (r2 - 0.5) * 14, s: 6 + r3 * 4 };
-    }
-    return { x, llamada, picos, p, i };
+function displayPi({ animar = null, compacto = false } = {}) {
+  const sig = siguientePendiente();
+  const n = cantidadResueltos();
+  const cifras = PROBLEMAS.map((p, i) => {
+    const ok = resuelto(p.id);
+    const clase = ["pi-cifra", ok ? "revelada" : "", sig && sig.id === p.id ? "siguiente" : "", animar === p.id ? "aparece" : ""]
+      .filter(Boolean)
+      .join(" ");
+    const etiqueta = `Decimal ${i + 1}: ${ok ? DECIMALES[i] : "sin calcular"}. Problema ${numeroProblema(p)}, ${p.titulo}`;
+    return `<a class="${clase}" href="#/p/${p.id}" aria-label="${esc(etiqueta)}" title="${esc(`${numeroProblema(p)} ${p.titulo}`)}">${ok ? DECIMALES[i] : ""}</a>`;
   });
-
-  const gauss = (x, c, s) => Math.exp(-((x - c) ** 2) / (2 * s * s));
-  const trazos = {};
-  for (const b of "ACGT") {
-    let d = "";
-    for (let x = 0; x <= W; x += 2) {
-      let y = 0;
-      for (const pos of posiciones) {
-        const pk = pos.picos[b];
-        if (pk.principal || Math.abs(x - pos.x) > 45) continue;
-        y += pk.h * gauss(x, pos.x + pk.off, pk.s);
-      }
-      d += `${x === 0 ? "M" : "L"}${x},${(base - y * alto).toFixed(1)}`;
-    }
-    trazos[b] = d;
-  }
-
-  const principales = posiciones
-    .filter((pos) => pos.llamada)
-    .map((pos) => {
-      const pk = pos.picos[pos.llamada];
-      const c = pos.x + pk.off;
-      let d = "";
-      for (let x = c - 4 * pk.s; x <= c + 4 * pk.s; x += 1.5) {
-        d += `${d ? "L" : "M"}${x.toFixed(1)},${(base - pk.h * alto * gauss(x, c, pk.s)).toFixed(1)}`;
-      }
-      const clase = animar === pos.p.id ? "pico crece" : "pico";
-      return `<path class="${clase}" d="${d}" stroke="${COLORES[pos.llamada]}"/>`;
-    })
-    .join("");
-
-  const numeros = [1, 5, 10, 15, N]
-    .map((n) => `<text class="crom-num" x="${margen + (n - 1) * dx}" y="14">${n}</text>`)
-    .join("");
-
-  const letras = posiciones
-    .map((pos) => {
-      const letra = pos.llamada || "N";
-      const estadoTxt = pos.llamada ? "leída" : desbloqueado(pos.i) ? "sin leer" : "bloqueada";
-      const actual = siguiente && siguiente.id === pos.p.id;
-      return `
-      <a href="#/p/${pos.p.id}" class="crom-pos${actual ? " actual" : ""}" aria-label="Posición ${pos.i + 1}, ${estadoTxt}: ${esc(pos.p.titulo)}">
-        <title>${pos.i + 1}. ${esc(pos.p.titulo)}</title>
-        <rect class="crom-zona" x="${pos.x - dx / 2}" y="0" width="${dx}" height="${H}"/>
-        <text class="crom-letra${pos.llamada ? "" : " n"}" x="${pos.x}" y="40" fill="${COLORES[letra]}">${letra}</text>
-        ${actual ? `<path class="crom-marca" d="M${pos.x - 6},${H - 4} L${pos.x + 6},${H - 4} L${pos.x},${H - 12} Z"/>` : ""}
-      </a>`;
-    })
-    .join("");
-
+  // En grupos de cinco, como en las tablas impresas de π.
+  const grupos = [];
+  for (let k = 0; k < cifras.length; k += 5) grupos.push(`<span class="pi-grupo">${cifras.slice(k, k + 5).join("")}</span>`);
   return `
-  <svg class="crom" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cromatograma con tu avance: ${cantidadResueltos()} de ${N} bases leídas">
-    <line class="crom-base" x1="0" x2="${W}" y1="${base + 0.5}" y2="${base + 0.5}"/>
-    ${numeros}
-    <g class="trazos">${Object.entries(trazos).map(([b, d]) => `<path d="${d}" stroke="${COLORES[b]}"/>`).join("")}</g>
-    <g class="trazos">${principales}</g>
-    ${letras}
-  </svg>`;
+  <div class="pi${compacto ? " compacto" : ""}">
+    <span class="pi-cabeza" aria-hidden="true"><span class="pi-simbolo">π</span><span class="pi-igual">=</span><span class="pi-entero">3.</span></span>
+    <span class="pi-cifras">${grupos.join("")}</span>
+  </div>
+  <p class="sr">π con ${n} de ${DECIMALES.length} decimales calculados.</p>`;
 }
 
-function miniPico(letra) {
-  const c = COLORES[letra];
-  let d = "";
-  for (let x = 0; x <= 64; x += 2) d += `${d ? "L" : "M"}${x},${(52 - 36 * Math.exp(-((x - 32) ** 2) / 70)).toFixed(1)}`;
-  return `<svg class="mini-pico" viewBox="0 0 64 56" aria-hidden="true"><text x="32" y="13" fill="${c}">${letra}</text><path d="${d}" stroke="${c}" pathLength="100"/></svg>`;
+function cifraGrande(i) {
+  return `<span class="cifra-grande" aria-hidden="true">${DECIMALES[i]}</span>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -447,7 +386,7 @@ function avisoAlmacenamiento() {
 }
 
 function vistaInicio() {
-  document.title = "Codón: bioinformática desde cero, con Python";
+  document.title = "yeahmaths: matemáticas que se programan";
   marcarNav("inicio");
   const n = cantidadResueltos();
   const sig = siguientePendiente();
@@ -455,67 +394,64 @@ function vistaInicio() {
   const animar = estado.recien;
 
   let accion;
-  if (n === 0) accion = `<a class="boton primario grande" href="#/p/${PROBLEMAS[0].id}">Empezar el primer problema</a>`;
-  else if (sig) accion = `<a class="boton primario grande" href="#/p/${sig.id}">Continuar con «${esc(sig.titulo)}»</a>`;
+  if (n === 0) accion = `<a class="boton primario grande" href="#/p/${PROBLEMAS[0].id}">Empezar con «${esc(PROBLEMAS[0].titulo)}»</a>`;
+  else if (sig) accion = `<a class="boton primario grande" href="#/p/${sig.id}">Seguir con ${numeroProblema(sig)} «${esc(sig.titulo)}»</a>`;
   else accion = `<a class="boton primario grande" href="#/progreso">Ver mi progreso</a>`;
 
-  const leyenda =
-    n === total
-      ? `<b>Leíste la secuencia completa.</b> ${LECTURA} es el comienzo del gen HBB, que fabrica la β-globina de la hemoglobina. Justo en tu última base empieza el codón GAG: si su A cambia por una T, el resultado es la anemia falciforme.`
-      : `Cada problema es una posición de esta secuencia, como en un cromatograma de secuenciación de ADN. Las <b>N</b> son bases que todavía no se leen: resuelve el problema para leer la suya. Cuando la completes, vas a saber de qué gen se trata.`;
-
-  const modulos = MODULOS.map((m, k) => {
-    const filas = PROBLEMAS.map((p, i) => ({ p, i }))
+  const capitulos = MODULOS.map((m, k) => {
+    const items = PROBLEMAS.map((p, i) => ({ p, i }))
       .filter(({ p }) => p.modulo === m.id)
       .map(({ p, i }) => {
         const ok = resuelto(p.id);
         const libre = desbloqueado(i);
-        const letra = ok ? LECTURA[i] : "N";
-        const est = ok ? "Resuelto" : !libre ? "Bloqueado" : sig && sig.id === p.id ? "Siguiente" : "Disponible";
-        const clase = ok ? "resuelto" : !libre ? "bloqueado" : sig && sig.id === p.id ? "siguiente" : "";
+        const esSig = sig && sig.id === p.id;
+        const clase = ok ? "resuelto" : !libre ? "bloqueado" : esSig ? "siguiente" : "";
+        const est = ok ? "resuelto" : !libre ? "bloqueado" : esSig ? "es el siguiente" : "disponible";
         return `
-        <li class="fila ${clase}">
+        <li class="item ${clase}">
           <a href="#/p/${p.id}">
-            <span class="fila-base" style="--c:${COLORES[letra]}" aria-hidden="true">${letra}</span>
-            <span class="fila-titulo"><span class="fila-id">${p.id}</span> ${esc(p.titulo)}</span>
-            <span class="fila-xp">${p.xp} XP</span>
-            <span class="fila-estado">${est}</span>
+            <span class="item-num">${numeroProblema(p)}</span>
+            <span class="item-titulo">${esc(p.titulo)}</span>
+            <span class="item-puntos" aria-hidden="true"></span>
+            <span class="item-xp">${p.xp} XP</span>
+            <span class="item-cifra" aria-hidden="true">${ok ? DECIMALES[i] : ""}</span>
+            <span class="sr">, ${est}</span>
           </a>
         </li>`;
       })
       .join("");
-    const delModulo = PROBLEMAS.filter((p) => p.modulo === m.id);
-    const hechos = delModulo.filter((p) => resuelto(p.id)).length;
+    const del = PROBLEMAS.filter((p) => p.modulo === m.id);
+    const hechos = del.filter((p) => resuelto(p.id)).length;
     return `
-    <section class="modulo">
-      <div class="modulo-info">
-        <p class="modulo-num">Módulo ${k + 1}</p>
+    <section class="capitulo">
+      <header class="capitulo-cabeza">
+        <p class="capitulo-num">Capítulo ${k + 1}</p>
         <h2>${esc(m.titulo)}</h2>
-        <p>${esc(m.descripcion)}</p>
-        <p class="modulo-avance">${hechos} de ${delModulo.length} resueltos</p>
-      </div>
-      <ol class="lista-problemas">${filas}</ol>
+        <p class="capitulo-desc">${esc(m.descripcion)}</p>
+        <p class="capitulo-avance">${hechos} de ${del.length} resueltos</p>
+      </header>
+      <ol class="indice">${items}</ol>
     </section>`;
   }).join("");
 
   app.innerHTML = `
   ${avisoAlmacenamiento()}
-  <section class="contenedor hero">
-    <h1>Bioinformática desde cero, con&nbsp;Python</h1>
-    <p class="entradilla">${total} problemas cortos que mezclan biología y programación. Escribes el código aquí mismo, lo pruebas con un ejemplo y lo envías. Si está bien, tu secuencia gana una base.</p>
-    <div class="hero-acciones">${accion}</div>
-  </section>
-  <section class="contenedor">
-    <figure class="lectura">
-      <div class="lectura-cabeza">
-        <h2>Tu lectura</h2>
-        <p>${n} de ${total} bases leídas</p>
-      </div>
-      <div class="lectura-scroll">${cromatograma({ animar })}</div>
-      <figcaption>${leyenda}</figcaption>
+  <section class="contenedor portada">
+    <h1>Matemáticas que se programan</h1>
+    <p class="entradilla">Un curso de Python desde cero para resolver problemas de matemáticas y entender los algoritmos clásicos. ${total} problemas: escribes el código aquí mismo, lo pruebas con un ejemplo y lo envías.</p>
+    <figure class="pizarra">
+      ${displayPi({ animar })}
+      <figcaption>
+        <span class="pizarra-cuenta">${n} de ${DECIMALES.length} decimales</span>
+        <span class="pizarra-hito">${hitoPi(n)}</span>
+      </figcaption>
     </figure>
+    <div class="portada-accion">${accion}</div>
   </section>
-  <div class="contenedor modulos">${modulos}</div>`;
+  <div class="contenedor capitulos">
+    <h2 class="sr">Índice</h2>
+    ${capitulos}
+  </div>`;
 
   if (animar) {
     estado.recien = null;
@@ -524,13 +460,13 @@ function vistaInicio() {
 }
 
 function vistaNoEncontrada() {
-  document.title = "Página no encontrada · Codón";
+  document.title = "Página no encontrada · yeahmaths";
   marcarNav(null);
   app.innerHTML = `
   <section class="contenedor vacio">
     <h1>Esa página no existe</h1>
     <p>Puede que el enlace esté mal escrito.</p>
-    <a class="boton primario" href="#/">Ir a los problemas</a>
+    <a class="boton primario" href="#/">Ir al índice</a>
   </section>`;
 }
 
@@ -539,22 +475,23 @@ function vistaProblema(id) {
   if (i < 0) return vistaNoEncontrada();
   const p = PROBLEMAS[i];
   const m = moduloDe(p);
+  const num = numeroProblema(p);
   const anterior = PROBLEMAS[i - 1];
   const siguiente = PROBLEMAS[i + 1];
-  document.title = `${p.titulo} · Codón`;
+  document.title = `${num} ${p.titulo} · yeahmaths`;
   marcarNav("inicio");
 
   const nav = `
   <nav class="problema-nav" aria-label="Problemas vecinos">
-    ${anterior ? `<a href="#/p/${anterior.id}" class="nav-ant"><span>Anterior</span>${esc(anterior.titulo)}</a>` : "<span></span>"}
-    ${siguiente ? `<a href="#/p/${siguiente.id}" class="nav-sig"><span>Siguiente</span>${esc(siguiente.titulo)}</a>` : "<span></span>"}
+    ${anterior ? `<a href="#/p/${anterior.id}" class="nav-ant"><span>Anterior</span>${numeroProblema(anterior)} ${esc(anterior.titulo)}</a>` : "<span></span>"}
+    ${siguiente ? `<a href="#/p/${siguiente.id}" class="nav-sig"><span>Siguiente</span>${numeroProblema(siguiente)} ${esc(siguiente.titulo)}</a>` : "<span></span>"}
   </nav>`;
 
   const cabeza = `
-  <a class="volver" href="#/">Todos los problemas</a>
+  <a class="volver" href="#/">Índice</a>
   <header class="problema-cabeza">
-    <p class="problema-meta"><span class="codigo-id">${p.id}</span><span>Problema ${i + 1} de ${PROBLEMAS.length}</span><span>Módulo ${MODULOS.indexOf(m) + 1}: ${esc(m.titulo)}</span><span>${p.xp} XP</span></p>
-    <h1>${esc(p.titulo)}</h1>
+    <h1><span class="problema-num">${num}</span> ${esc(p.titulo)}</h1>
+    <p class="problema-meta"><span>Capítulo ${numeroCapitulo(p)}: ${esc(m.titulo)}</span><span>${p.xp} XP</span><span>Decimal ${i + 1} de π</span></p>
     <p class="insignia-resuelto" id="insignia" ${resuelto(p.id) ? "" : "hidden"}>Resuelto${estado.resueltos[p.id] ? ` el ${fechaLegible(estado.resueltos[p.id])}` : ""}</p>
   </header>`;
 
@@ -564,7 +501,7 @@ function vistaProblema(id) {
       ${cabeza}
       <section class="bloqueado-msg">
         <h2>Este problema todavía está bloqueado</h2>
-        <p>Se desbloquea cuando resuelvas <a href="#/p/${anterior.id}">«${esc(anterior.titulo)}»</a>. Si prefieres saltar de un tema a otro, activa el modo libre en <a href="#/progreso">Mi progreso</a>.</p>
+        <p>Se desbloquea cuando resuelvas <a href="#/p/${anterior.id}">${numeroProblema(anterior)} «${esc(anterior.titulo)}»</a>. Si prefieres saltar de un tema a otro, activa el modo libre en <a href="#/progreso">Mi progreso</a>.</p>
       </section>
       ${nav}
     </div>`;
@@ -575,7 +512,6 @@ function vistaProblema(id) {
   const salidaEjemplo = p.resolver(varsEjemplo);
   const vistas = Math.min(estado.pistas[p.id] || 0, p.pistas.length);
   const codigoInicial = estado.codigo[p.id] ?? p.plantilla;
-  const tieneTabla = Boolean(p.variablesFijas);
 
   app.innerHTML = `
   ${avisoAlmacenamiento()}
@@ -583,12 +519,12 @@ function vistaProblema(id) {
     ${cabeza}
     <div class="problema-grid">
       <div class="col-texto">
-        <details class="bloque leccion" ${resuelto(p.id) ? "" : "open"}>
-          <summary><h2>Aprende</h2></summary>
+        <details class="bloque teoria" ${resuelto(p.id) ? "" : "open"}>
+          <summary><h2>Teoría</h2></summary>
           <div class="prosa">${p.leccion}</div>
         </details>
-        <section class="bloque mision">
-          <h2>Tu misión</h2>
+        <section class="bloque enunciado">
+          <h2>Problema</h2>
           <div class="prosa">${p.enunciado}</div>
         </section>
         <section class="bloque ejemplo">
@@ -602,7 +538,7 @@ function vistaProblema(id) {
           <h2>Pistas</h2>
           <ol class="lista-pistas" id="lista-pistas">${p.pistas.slice(0, vistas).map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
           <button class="boton secundario" id="btn-pista" ${vistas >= p.pistas.length ? "hidden" : ""}>Ver una pista (${vistas + 1} de ${p.pistas.length})</button>
-          <p class="nota" id="sin-pistas" ${vistas >= p.pistas.length ? "" : "hidden"}>No quedan más pistas. Si sigues sin verlo, vuelve a leer la lección o prueba con el ejemplo y mira la salida.</p>
+          <p class="nota" id="sin-pistas" ${vistas >= p.pistas.length ? "" : "hidden"}>No quedan más pistas. Si sigues sin verlo, vuelve a leer la teoría o ejecuta el ejemplo y compara tu salida con la esperada.</p>
         </section>
         <section class="bloque despues" id="despues" ${resuelto(p.id) ? "" : "hidden"}>
           <h2>Solución de referencia</h2>
@@ -636,8 +572,7 @@ function vistaProblema(id) {
         <details class="bloque pc">
           <summary><h2>¿Prefieres usar Python en tu computador?</h2></summary>
           <div class="prosa">
-            <p>Genera un conjunto de datos, resuélvelo con tu propio programa y pega aquí la respuesta. Los datos vienen como texto plano, así que tendrás que leerlos con <code>open()</code> y separarlos con <code>split()</code> o <code>splitlines()</code>.</p>
-            ${tieneTabla ? `<p>Este problema usa una tabla que en tu computador no existe. <button class="boton texto" id="pc-tabla">Copiar la tabla como código Python</button></p>` : ""}
+            <p>Genera un conjunto de datos, resuélvelo con tu propio programa y pega aquí la respuesta. Los datos vienen como texto plano, así que tendrás que leerlos con <code>open()</code> y separarlos con <code>split()</code>.</p>
           </div>
           <button class="boton secundario" id="pc-generar">Generar datos</button>
           <div id="pc-zona" hidden>
@@ -772,27 +707,26 @@ function vistaProblema(id) {
 
   function exito() {
     const yaEstaba = resuelto(p.id);
-    const nivelAntes = nivelDe(xpActual()).actual.nombre;
+    const nivelAntes = nivelDe(xpActual()).actual;
     if (!yaEstaba) {
       estado.resueltos[p.id] = new Date().toISOString();
       estado.recien = p.id;
       guardar();
     }
-    const nivelDespues = nivelDe(xpActual()).actual.nombre;
+    const nivelDespues = nivelDe(xpActual()).actual;
     pintarChip();
-    const letra = LECTURA[i];
     const prox = PROBLEMAS[i + 1];
     const boton = prox
-      ? `<a class="boton primario" href="#/p/${prox.id}">Siguiente problema: ${esc(prox.titulo)}</a>`
-      : `<a class="boton primario" href="#/">Ver tu lectura completa</a>`;
+      ? `<a class="boton primario" href="#/p/${prox.id}">Siguiente: ${numeroProblema(prox)} ${esc(prox.titulo)}</a>`
+      : `<a class="boton primario" href="#/">Ver π completo</a>`;
     resultado.innerHTML = `
     <div class="resultado bien celebrar" role="status">
-      ${miniPico(letra)}
+      ${cifraGrande(i)}
       <div>
         <h3>${yaEstaba ? "¡Correcto otra vez!" : `¡Correcto! +${p.xp} XP`}</h3>
-        <p>${yaEstaba ? `Este problema ya lo tenías resuelto. La posición ${i + 1} de tu lectura es ${letra}.` : `Tu lectura ganó una base: la posición ${i + 1} es ${letra}.`}</p>
-        ${nivelAntes !== nivelDespues ? `<p class="sube-nivel">Subiste al nivel <b>${esc(nivelDespues)}</b>.</p>` : ""}
-        <p>Mira la solución de referencia y el dato curioso al final de la lección.</p>
+        <p>${yaEstaba ? `Este problema ya lo tenías resuelto. Su decimal de π es el ${DECIMALES[i]}.` : `Calculaste el decimal ${i + 1} de π: es un ${DECIMALES[i]}.`}</p>
+        ${nivelAntes !== nivelDespues ? `<p class="sube-nivel">Subiste al nivel <b>${nivelDespues.simbolo} ${esc(nivelDespues.nombre)}</b>.</p>` : ""}
+        <p>Abajo de la teoría tienes una solución de referencia y un dato curioso.</p>
         ${boton}
       </div>
     </div>`;
@@ -808,9 +742,7 @@ function vistaProblema(id) {
   };
 
   function datosUsados(vars) {
-    const visibles = { ...vars };
-    for (const k of Object.keys(p.variablesFijas || {})) delete visibles[k];
-    return `<details class="datos-usados"><summary>Ver los datos de esta prueba</summary><pre class="code">${esc(recortar(variablesComoCodigo(visibles), 3000))}</pre></details>`;
+    return `<details class="datos-usados"><summary>Ver los datos de esta prueba</summary><pre class="code">${esc(recortar(variablesComoCodigo(vars), 3000))}</pre></details>`;
   }
 
   btnEjecutar.addEventListener("click", ejecutarEjemplo);
@@ -888,24 +820,10 @@ function vistaProblema(id) {
       caja.innerHTML = `<div class="resultado error" role="alert"><h3>Esa respuesta no es correcta</h3><p>${esc(explicarDiferencia(respuesta, esperada, cmp))}</p><p>Genera otros datos para volver a intentarlo.</p></div>`;
     }
   });
-  const btnTabla = document.getElementById("pc-tabla");
-  if (btnTabla) {
-    btnTabla.addEventListener("click", async () => {
-      const texto = Object.entries(p.variablesFijas)
-        .map(([k, v]) => `${k} = ${pyRepr(v, { corto: false })}`)
-        .join("\n");
-      try {
-        await navigator.clipboard.writeText(texto);
-        btnTabla.textContent = "Tabla copiada";
-      } catch {
-        btnTabla.textContent = "No se pudo copiar";
-      }
-    });
-  }
 }
 
 function vistaProgreso() {
-  document.title = "Mi progreso · Codón";
+  document.title = "Mi progreso · yeahmaths";
   marcarNav("progreso");
   const xp = xpActual();
   const n = nivelDe(xp);
@@ -913,27 +831,20 @@ function vistaProgreso() {
   const envios = Object.values(estado.intentos).reduce((a, b) => a + b, 0);
 
   const falta = n.siguiente
-    ? `Te faltan ${n.siguiente.xp - xp} XP para llegar a <b>${esc(n.siguiente.nombre)}</b>.`
+    ? `Te faltan ${n.siguiente.xp - xp} XP para llegar a <b>${n.siguiente.simbolo} ${esc(n.siguiente.nombre)}</b>.`
     : "Llegaste al nivel más alto.";
 
-  const modulos = MODULOS.map((m, k) => {
-    const del = PROBLEMAS.filter((p) => p.modulo === m.id);
-    const h = del.filter((p) => resuelto(p.id)).length;
-    return `
-    <li>
-      <span class="mod-nombre">Módulo ${k + 1}: ${esc(m.titulo)}</span>
-      <span class="barra-mod" aria-hidden="true"><span style="width:${(100 * h) / del.length}%"></span></span>
-      <span class="mod-cuenta">${h} de ${del.length}</span>
-    </li>`;
-  }).join("");
+  const escalera = NIVELES.map(
+    (nv) => `<li class="${nv === n.actual ? "actual" : xp >= nv.xp ? "logrado" : ""}"><span class="esc-simbolo">${nv.simbolo}</span><span class="esc-nombre">${esc(nv.nombre)}</span><span class="esc-xp">${nv.xp} XP</span></li>`,
+  ).join("");
 
   const filas = PROBLEMAS.map((p, i) => {
     const ok = resuelto(p.id);
-    const letra = ok ? LECTURA[i] : "N";
     return `
     <tr>
-      <td><span class="fila-base" style="--c:${COLORES[letra]}">${letra}</span></td>
-      <td><a href="#/p/${p.id}">${esc(p.titulo)}</a> <span class="fila-id">${p.id}</span></td>
+      <td class="td-num">${numeroProblema(p)}</td>
+      <td><a href="#/p/${p.id}">${esc(p.titulo)}</a></td>
+      <td><span class="item-cifra">${ok ? DECIMALES[i] : ""}</span></td>
       <td>${p.xp}</td>
       <td>${estado.intentos[p.id] || 0}</td>
       <td>${ok ? fechaLegible(estado.resueltos[p.id]) : desbloqueado(i) ? "Pendiente" : "Bloqueado"}</td>
@@ -944,23 +855,21 @@ function vistaProgreso() {
   ${avisoAlmacenamiento()}
   <div class="contenedor progreso">
     <h1>Mi progreso</h1>
-    <p class="resumen">Estás en el nivel <b>${esc(n.actual.nombre)}</b>, con ${xp} de ${XP_TOTAL} XP. Llevas ${hechos} de ${PROBLEMAS.length} problemas resueltos y ${envios} ${envios === 1 ? "envío" : "envíos"} en total. ${falta}</p>
-    <div class="barra-nivel" aria-hidden="true"><span style="width:${Math.round(n.progreso * 100)}%"></span></div>
+    <p class="resumen">Estás en el nivel <b>${n.actual.simbolo} ${esc(n.actual.nombre)}</b>, con ${xp} de ${XP_TOTAL} XP. Llevas ${hechos} de ${PROBLEMAS.length} problemas resueltos y ${envios} ${envios === 1 ? "envío" : "envíos"} en total. ${falta}</p>
 
-    <figure class="lectura">
-      <div class="lectura-scroll">${cromatograma()}</div>
-    </figure>
+    <figure class="pizarra">${displayPi({ compacto: true })}</figure>
 
     <section class="seccion">
-      <h2>Módulos</h2>
-      <ul class="lista-modulos">${modulos}</ul>
+      <h2>Niveles</h2>
+      <p class="nota">Cada nivel es un conjunto de números más grande que el anterior: ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ ⊂ ℂ ⊂ ℍ.</p>
+      <ol class="escalera">${escalera}</ol>
     </section>
 
     <section class="seccion">
       <h2>Problemas</h2>
       <div class="tabla-scroll">
         <table class="tabla">
-          <thead><tr><th scope="col"><span class="sr">Base</span></th><th scope="col">Problema</th><th scope="col">XP</th><th scope="col">Envíos</th><th scope="col">Estado</th></tr></thead>
+          <thead><tr><th scope="col">N.º</th><th scope="col">Problema</th><th scope="col">Decimal</th><th scope="col">XP</th><th scope="col">Envíos</th><th scope="col">Estado</th></tr></thead>
           <tbody>${filas}</tbody>
         </table>
       </div>
@@ -989,7 +898,7 @@ function vistaProgreso() {
 
   document.getElementById("exportar").addEventListener("click", () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: "codon-progreso.json" });
+    const a = Object.assign(document.createElement("a"), { href: url, download: "yeahmaths-progreso.json" });
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1014,7 +923,7 @@ function vistaProgreso() {
       vistaProgreso();
       document.getElementById("msg-datos").textContent = "Progreso importado.";
     } catch {
-      msg.textContent = "Ese archivo no es un progreso de Codón válido.";
+      msg.textContent = "Ese archivo no es un progreso de yeahmaths válido.";
     }
   });
 
