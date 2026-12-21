@@ -1,5 +1,5 @@
-import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221c";
-import { comparar, explicarDiferencia } from "./verificar.js?v=20261221c";
+import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221d";
+import { comparar, explicarDiferencia } from "./verificar.js?v=20261221d";
 
 // ---------------------------------------------------------------------------
 // Configuración
@@ -192,7 +192,7 @@ class Python {
   iniciar() {
     if (this.worker) return this.listo;
     this.cambiar("cargando");
-    this.worker = new Worker(new URL("./python-worker.js?v=20261221c", import.meta.url), { type: "module" });
+    this.worker = new Worker(new URL("./python-worker.js?v=20261221d", import.meta.url), { type: "module" });
     this.listo = new Promise((res, rej) => {
       this.worker.onmessage = (ev) => {
         const m = ev.data;
@@ -209,6 +209,10 @@ class Python {
             clearTimeout(p.reloj);
             this.cambiar("listo");
             p.res(m);
+          }
+          if (m.reiniciar) {
+            this.apagar();
+            this.iniciar();
           }
         }
       };
@@ -279,11 +283,13 @@ const EXPLICACIONES = {
     "Una función se llamó a sí misma demasiadas veces. ¿Tiene un caso base que detenga la recursión, y cada llamada se acerca a él?",
   OverflowError: "Un número decimal se hizo demasiado grande para Python.",
   MemoryError: "Tu código usó demasiada memoria. Si estás calculando una potencia gigante, usa un algoritmo que tome el resto en cada paso.",
+  PilaDesbordada:
+    "Tu función se llamó a sí misma demasiadas veces seguidas y Python tuvo que reiniciarse. Si usas recursión, revisa el caso base o prueba con un ciclo o una lista, como en la programación dinámica.",
   Tiempo:
     "Tu código tardó más de 10 segundos y se detuvo. Puede que haya un ciclo while que nunca termina, o una cuenta demasiado grande, como elevar a un exponente gigante sin tomar el resto en cada paso.",
 };
 
-function htmlError(err) {
+function htmlError(err, previo = "") {
   let explicacion = EXPLICACIONES[err.tipo] || "Python encontró un error al ejecutar tu código.";
   if (err.tipo === "NameError") {
     const m = /name '(.+?)' is not defined/.exec(err.mensaje || "");
@@ -291,8 +297,9 @@ function htmlError(err) {
   }
   if (err.tipo === "RuntimeError" && /input\(\)/.test(err.mensaje || "")) explicacion = err.mensaje;
   const donde = err.linea ? ` en la línea ${err.linea}` : "";
-  const crudo = err.tipo === "Tiempo" ? "" : `<pre class="error-crudo">${esc(err.tipo)}: ${esc(err.mensaje || "")}</pre>`;
-  return `<div class="resultado error" role="alert"><h3>Error${donde}</h3><p>${esc(explicacion)}</p>${crudo}</div>`;
+  const crudo = err.tipo === "Tiempo" || err.tipo === "PilaDesbordada" ? "" : `<pre class="error-crudo">${esc(err.tipo)}: ${esc(err.mensaje || "")}</pre>`;
+  const antes = previo ? `${esc(previo)} ` : "";
+  return `<div class="resultado error" role="alert"><h3>Error${donde}</h3><p>${antes}${esc(explicacion)}</p>${crudo}</div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -865,7 +872,10 @@ function vistaProblema(id) {
     salida.textContent = t === "" ? "(tu código no imprimió nada)" : t + (truncada ? "\n… (salida recortada)" : "");
   }
 
-  async function correr(vars, botonActivo, textoBoton) {
+  // Corre el código con una o varias pruebas, una tras otra. Para cada una,
+  // revisar(r, prueba) devuelve true si está bien; se detiene en la primera
+  // que falla. Devuelve { r, prueba, indice, todas } o null si Python no cargó.
+  async function correr(pruebas, botonActivo, textoBoton, revisar = () => true) {
     if (ocupado) return null;
     ocupado = true;
     if (angosta.matches) setVista("codigo");
@@ -874,15 +884,24 @@ function vistaProblema(id) {
     btnEjecutar.disabled = btnEnviar.disabled = true;
     span.textContent = python.estado === "listo" ? textoBoton : "Esperando a Python…";
     try {
-      const r = await python.ejecutar(editor.valor(), vars);
-      mostrarSalida(r.salida || "", r.truncada);
-      if (r.error) editor.marcar(r.error.linea);
-      return r;
+      let ultimo = null;
+      for (const [indice, prueba] of pruebas.entries()) {
+        if (pruebas.length > 1) span.textContent = `${textoBoton} ${indice + 1}/${pruebas.length}`;
+        const r = await python.ejecutar(editor.valor(), prueba.vars);
+        mostrarSalida(r.salida || "", r.truncada);
+        ultimo = { r, prueba, indice, todas: pruebas.length };
+        if (r.error) {
+          editor.marcar(r.error.linea);
+          return ultimo;
+        }
+        if (!revisar(r, prueba)) return ultimo;
+      }
+      return { ...ultimo, ok: true };
     } catch {
       resultado.innerHTML = `
       <div class="resultado error" role="alert">
         <h3>No se pudo cargar Python</h3>
-        <p>Revisa tu conexión a internet y vuelve a intentarlo. Mientras tanto, puedes resolver este desafío en tu computador (más abajo).</p>
+        <p>Revisa tu conexión a internet y vuelve a intentarlo. Mientras tanto, puedes resolver este desafío en tu computador (en la lección, al final del desafío).</p>
         <button type="button" class="boton secundario" id="btn-reintentar">Reintentar</button>
       </div>`;
       document.getElementById("btn-reintentar").onclick = () => {
@@ -898,8 +917,9 @@ function vistaProblema(id) {
   }
 
   async function ejecutarEjemplo() {
-    const r = await correr(varsEjemplo, btnEjecutar, "Ejecutando…");
-    if (!r) return;
+    const res = await correr([{ vars: varsEjemplo, esperada: salidaEjemplo }], btnEjecutar, "Ejecutando…");
+    if (!res) return;
+    const { r } = res;
     if (r.error) {
       resultado.innerHTML = htmlError(r.error);
       return;
@@ -909,7 +929,7 @@ function vistaProblema(id) {
       resultado.innerHTML = `
       <div class="resultado bien">
         <h3>Coincide con la salida esperada del ejemplo</h3>
-        <p>Ahora presiona <b>Comprobar</b> para probar tu código con datos nuevos.</p>
+        <p>Ahora presiona <b>Comprobar</b> para probar tu código con datos nuevos y algunos casos difíciles.</p>
       </div>`;
     } else {
       resultado.innerHTML = `
@@ -920,32 +940,42 @@ function vistaProblema(id) {
     }
   }
 
+  // Comprobar: dos conjuntos de datos al azar y todos los casos borde del desafío.
+  function armarPruebas() {
+    const lista = [p.generar().vars, p.generar().vars, ...(p.bordes || [])];
+    return lista.map((v) => {
+      const vars = variablesCompletas(p, v);
+      return { vars, esperada: p.resolver(vars) };
+    });
+  }
+
   async function enviar() {
-    const { vars } = p.generar();
-    const completas = variablesCompletas(p, vars);
-    const esperada = p.resolver(completas);
-    const r = await correr(completas, btnEnviar, "Comprobando…");
-    if (!r) return;
+    const pruebas = armarPruebas();
+    let cmp = null;
+    const res = await correr(pruebas, btnEnviar, "Comprobando…", (r, prueba) => {
+      cmp = comparar(r.salida, prueba.esperada, p.tolerancia);
+      return cmp.ok;
+    });
+    if (!res) return;
     estado.intentos[p.id] = (estado.intentos[p.id] || 0) + 1;
     guardar();
     actualizarPuntos();
-    if (r.error) {
-      resultado.innerHTML = htmlError(r.error) + datosUsados(completas);
-      return;
-    }
-    const cmp = comparar(r.salida, esperada, p.tolerancia);
-    if (cmp.ok) exito(btnEnviar);
-    else {
+    const { r, prueba, indice, todas } = res;
+    const cual = `Falló la prueba ${indice + 1} de ${todas}.`;
+    if (res.ok) exito(btnEnviar);
+    else if (r.error) {
+      resultado.innerHTML = htmlError(r.error, todas > 1 ? cual : "") + datosUsados(prueba.vars);
+    } else {
       resultado.innerHTML = `
       <div class="resultado error" role="alert">
-        <h3>Todavía no: con datos nuevos la respuesta no es correcta</h3>
-        <p>${esc(explicarDiferencia(r.salida, esperada, cmp))}</p>
+        <h3>Todavía no: hay un caso en que la respuesta no es correcta</h3>
+        <p>${esc(cual)} ${esc(explicarDiferencia(r.salida, prueba.esperada, cmp))}</p>
         <div class="comparar">
           <div><h4>Tu salida</h4><pre class="code">${esc(recortar(r.salida) || "(nada)")}</pre></div>
-          <div><h4>Salida correcta</h4><pre class="code">${esc(recortar(esperada))}</pre></div>
+          <div><h4>Salida correcta</h4><pre class="code">${esc(recortar(prueba.esperada))}</pre></div>
         </div>
-        <p class="nota">Cada vez que compruebas se usan datos distintos, así que copiar esta salida no sirve: hay que arreglar el código.</p>
-      </div>${datosUsados(completas)}`;
+        <p class="nota">Cada vez que compruebas se usan datos distintos, así que copiar esta salida no sirve: hay que arreglar el código. Abajo puedes ver los datos de esta prueba.</p>
+      </div>${datosUsados(prueba.vars)}`;
     }
     resultado.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -1281,6 +1311,7 @@ function vistaProgreso() {
 // Rutas
 
 function ruta() {
+  document.querySelectorAll(".confeti").forEach((c) => c.remove());
   const h = location.hash.replace(/^#/, "") || "/";
   const m = /^\/p\/([A-Z]{3})\/?$/.exec(h);
   document.body.classList.remove("en-desafio");

@@ -72,9 +72,10 @@ export const PROBLEMAS = [
     titulo: "Pitágoras",
     xp: 10,
     leccion: `
-<p>Cada problema tiene teoría, un enunciado y un editor donde escribes Python. Con <b>Ejecutar con el ejemplo</b>, tu código corre con los datos del ejemplo para que veas si va bien. Con <b>Enviar solución</b>, corre con datos nuevos que no has visto. Si la salida es correcta, el problema queda resuelto y se desbloquea el siguiente.</p>
+<p>Cada desafío tiene teoría, un enunciado y un editor donde escribes Python. Con <b>Ejecutar ejemplo</b>, tu código corre con los datos del ejemplo para que veas si va bien. Con <b>Comprobar</b>, corre varias veces con datos nuevos que no has visto, incluidos algunos casos difíciles. Si todas las respuestas son correctas, el desafío queda resuelto y se desbloquea el siguiente.</p>
+<p>Al comprobar se revisan los números que imprime tu programa y su orden. Puedes acompañarlos de texto si quieres, pero no imprimas números de más.</p>
 <h3>Variables</h3>
-<p>Una variable es un nombre que guarda un valor. En este problema ya existen dos variables, <code>a</code> y <code>b</code>, con números. No tienes que crearlas, y cambian en cada envío: tu código tiene que funcionar con cualquier valor.</p>
+<p>Una variable es un nombre que guarda un valor. En este problema ya existen dos variables, <code>a</code> y <code>b</code>, con números. No tienes que crearlas, y cambian cada vez que compruebas: tu código tiene que funcionar con cualquier valor.</p>
 <h3>Operaciones</h3>
 <p>Python funciona como una calculadora:</p>
 ${codigo(py`
@@ -92,9 +93,11 @@ area = a * b / 2
 print(area)
 `)}
 <p>Lo que va después de <code>#</code> es un comentario: Python lo ignora.</p>`,
-    enunciado: `<p>Los catetos de un triángulo rectángulo miden <code>a</code> y <code>b</code>. Imprime cuánto mide la hipotenusa.</p>`,
-    tolerancia: 0.001,
+    enunciado: `<p>Los catetos de un triángulo rectángulo miden <code>a</code> y <code>b</code>. Imprime cuánto mide la hipotenusa.</p>
+<p>Basta con 2 decimales: puedes imprimir el número completo o redondearlo.</p>`,
+    tolerancia: 0.01,
     ejemplo: { a: 3, b: 4 },
+    bordes: [{ a: 1, b: 1 }, { a: 5, b: 12 }],
     plantilla: py`# Ya existen las variables a y b.
 
 `,
@@ -134,6 +137,7 @@ print(17 // 5, 17 % 5)   # 3 2
 <p>Un cronómetro marca <code>segundos</code> segundos. Imprime cuántas horas, minutos y segundos son, como tres números enteros separados por espacios.</p>
 <p>Por ejemplo, 3725 segundos son 1 hora, 2 minutos y 5 segundos.</p>`,
     ejemplo: { segundos: 3725 },
+    bordes: [{ segundos: 0 }, { segundos: 59 }, { segundos: 3600 }, { segundos: 86399 }],
     plantilla: py`# Ya existe la variable segundos.
 
 `,
@@ -179,8 +183,10 @@ print(total)              # 5050
 `)}`,
     enunciado: `<p>Imprime la suma de los cuadrados de los números del 1 al <code>n</code>, es decir, 1² + 2² + 3² + … + n².</p>`,
     ejemplo: { n: 4 },
+    bordes: [{ n: 1 }],
     plantilla: py`# Ya existe la variable n.
 total = 0
+# escribe aquí tu ciclo for (antes del print)
 
 print(total)
 `,
@@ -229,6 +235,7 @@ print(*pares)    # 2 4 6 8
 <p>El asterisco de <code>print(*lista)</code> imprime los elementos separados por espacios, sin corchetes ni comas.</p>`,
     enunciado: `<p>Imprime todos los divisores de <code>n</code>, de menor a mayor, separados por espacios.</p>`,
     ejemplo: { n: 28 },
+    bordes: [{ n: 2 }, { n: 7919 }, { n: 36 }],
     plantilla: py`# Ya existe la variable n.
 divisores = []
 
@@ -277,9 +284,11 @@ print(datos[-1])       # 3   el último
 `)}
 <p>Para encontrar el centro de una lista de largo <code>n</code> sirve la división entera: <code>n // 2</code>.</p>`,
     enunciado: `
-<p><code>datos</code> es una lista de números enteros. Imprime su media y su mediana, separadas por un espacio.</p>`,
-    tolerancia: 0.001,
+<p><code>datos</code> es una lista de números enteros. Imprime su media y su mediana, separadas por un espacio.</p>
+<p>Basta con 2 decimales: puedes imprimir los números completos o redondearlos.</p>`,
+    tolerancia: 0.01,
     ejemplo: { datos: [7, 1, 3, 10, 4, 3] },
+    bordes: [{ datos: [4, 1, 3, 2, 5] }, { datos: [10, 2, 8, 4] }, { datos: [7, 7, 7, 7, 7, 7] }],
     plantilla: py`# Ya existe la lista datos.
 
 `,
@@ -338,6 +347,7 @@ for d in range(2, int(n ** 0.5) + 1):
 <p><code>int()</code> convierte a entero cortando los decimales: <code>int(4.9)</code> da 4.</p>`,
     enunciado: `<p><code>numeros</code> es una lista de enteros positivos. Imprime los que son primos, en el mismo orden en que aparecen y separados por espacios.</p>`,
     ejemplo: { numeros: [2, 15, 17, 1, 91, 97, 100] },
+    bordes: [{ numeros: [1, 2, 3, 4, 9, 25, 49, 97, 121, 169, 289, 361, 529, 841, 961] }],
     plantilla: py`# Ya existe la lista numeros.
 
 def es_primo(n):
@@ -417,6 +427,7 @@ print(x, y)   # 105 42
 <p>Y una vez que tienes el MCD, el <b>mínimo común múltiplo</b> sale fácil: MCM(a, b) = a · b / MCD(a, b).</p>`,
     enunciado: `<p>Imprime el MCD y el MCM de <code>a</code> y <code>b</code>, separados por un espacio.</p>`,
     ejemplo: { a: 252, b: 105 },
+    bordes: [{ a: 17, b: 31 }, { a: 12, b: 36 }, { a: 840, b: 840 }],
     plantilla: py`# Ya existen a y b.
 x, y = a, b
 
@@ -474,6 +485,7 @@ for j in range(9, 31, 3):
 `)}`,
     enunciado: `<p>Imprime todos los números primos menores o iguales que <code>n</code>, separados por espacios.</p>`,
     ejemplo: { n: 30 },
+    bordes: [{ n: 31 }, { n: 97 }, { n: 961 }],
     plantilla: py`# Ya existe n.
 es_primo = [True] * (n + 1)
 es_primo[0] = False
@@ -540,6 +552,7 @@ while n != 1:
 <p>Partiendo de <code>n</code>, aplica la regla de Collatz hasta llegar a 1. Imprime cuántos pasos diste y el mayor valor que apareció en el camino (contando el inicial).</p>
 <p>Para el 6, el camino de arriba tiene 8 pasos y el mayor valor es 16.</p>`,
     ejemplo: { n: 6 },
+    bordes: [{ n: 1 }, { n: 1024 }, { n: 27 }],
     plantilla: py`# Ya existe n.
 pasos = 0
 maximo = n
@@ -602,6 +615,7 @@ cifras = str(0) + cifras    # "01"
 `)}`,
     enunciado: `<p>Imprime <code>n</code> escrito en base <code>b</code>, donde <code>b</code> está entre 2 y 9 y <code>n</code> es mayor que 0. No uses <code>bin()</code> ni otras funciones que lo hagan por ti.</p>`,
     ejemplo: { n: 13, b: 2 },
+    bordes: [{ n: 1, b: 2 }, { n: 5, b: 7 }, { n: 64, b: 2 }, { n: 80, b: 9 }],
     plantilla: py`# Ya existen n y b.
 cifras = ""
 
@@ -652,6 +666,7 @@ while d * d <= n:
 `)}`,
     enunciado: `<p>Imprime los factores primos de <code>n</code> de menor a mayor, separados por espacios y repetidos tantas veces como aparezcan.</p>`,
     ejemplo: { n: 360 },
+    bordes: [{ n: 2 }, { n: 9973 }, { n: 1048576 }, { n: 100140049 }],
     plantilla: py`# Ya existe n.
 factores = []
 d = 2
@@ -725,6 +740,7 @@ print(nueva)    # [1, 4, 6, 4, 1]
 <p>Luego basta con reemplazar <code>fila = nueva</code> y repetir.</p>`,
     enunciado: `<p>Imprime la fila <code>n</code> del triángulo de Pascal (la fila 0 es solo un 1), con los números separados por espacios.</p>`,
     ejemplo: { n: 5 },
+    bordes: [{ n: 0 }, { n: 1 }],
     plantilla: py`# Ya existe n.
 fila = [1]
 
@@ -788,6 +804,7 @@ while b > 0:
 <p>Python ya trae esto incorporado: <code>pow(a, b, m)</code>. Úsalo para comprobar, pero escríbelo tú primero: es uno de los algoritmos más útiles que existen.</p>`,
     enunciado: `<p>Imprime el resto de dividir a<sup>b</sup> por <code>m</code>, es decir, <code>a ** b % m</code>. Ojo: <code>b</code> puede tener hasta 16 cifras.</p>`,
     ejemplo: { a: 3, b: 200, m: 13 },
+    bordes: [{ a: 999999000, b: 123456789012345, m: 999999 }, { a: 3, b: 1000000000001, m: 2 }, { a: 7, b: 1, m: 5 }],
     plantilla: py`# Ya existen a, b y m.
 resultado = 1
 base = a % m
@@ -859,6 +876,7 @@ while hubo_cambio:
     enunciado: `
 <p>Ordena <code>lista</code> de menor a mayor con el ordenamiento de burbuja, sin usar <code>sort()</code> ni <code>sorted()</code>. Imprime en una línea cuántos intercambios hiciste y en la siguiente la lista ordenada, con los números separados por espacios.</p>`,
     ejemplo: { lista: [5, 1, 4, 2, 8] },
+    bordes: [{ lista: [1, 2, 3, 4, 5, 6] }, { lista: [9, 8, 7, 6, 5, 4, 3, 2, 1] }, { lista: [3, 1, 3, 1, 2] }],
     plantilla: py`# Ya existe lista.
 intercambios = 0
 
@@ -915,10 +933,11 @@ print(bajo)    # 1.4142131805419922
 `)}
 <p>Esto funciona porque <i>x</i>² − 2 cambia de signo entre <code>bajo</code> y <code>alto</code>: es el <b>teorema del valor intermedio</b> en acción. La misma idea sirve para resolver casi cualquier ecuación.</p>`,
     enunciado: `
-<p>Calcula la raíz cuadrada de <code>k</code> con el método de bisección, sin usar <code>** 0.5</code> ni <code>math.sqrt</code>. Imprime el resultado con un error menor que 0.00001.</p>
+<p>Calcula la raíz cuadrada de <code>k</code> con el método de bisección, sin usar <code>** 0.5</code> ni <code>math.sqrt</code>. Imprime el resultado con un error menor que 0.0001 (al menos 4 decimales correctos).</p>
 <p>Ojo: <code>k</code> puede ser mayor o menor que 1, así que piensa bien en qué intervalo empezar.</p>`,
-    tolerancia: 0.00001,
+    tolerancia: 0.0001,
     ejemplo: { k: 2 },
+    bordes: [{ k: 0.25 }, { k: 0.002 }, { k: 1 }, { k: 1000000 }],
     plantilla: py`# Ya existe k.
 
 `,
@@ -966,9 +985,11 @@ def f(x):
     return total
 `)}`,
     enunciado: `
-<p><code>coef</code> son los coeficientes de un polinomio, empezando por el término constante. Aproxima su integral entre <code>a</code> y <code>b</code> con <code>n</code> trapecios e imprime el resultado.</p>`,
-    tolerancia: 0.001,
+<p><code>coef</code> son los coeficientes de un polinomio, empezando por el término constante. Aproxima su integral entre <code>a</code> y <code>b</code> con <code>n</code> trapecios e imprime el resultado.</p>
+<p>Basta con 2 decimales: puedes imprimir el número completo o redondearlo.</p>`,
+    tolerancia: 0.01,
     ejemplo: { coef: [0, 0, 1], a: 0, b: 1, n: 4 },
+    bordes: [{ coef: [1], a: 0, b: 5, n: 1 }, { coef: [0, 1], a: -2, b: 2, n: 3 }, { coef: [0, 0, 0, 1], a: -1, b: 2, n: 7 }],
     plantilla: py`# Ya existen coef, a, b y n.
 
 def f(x):
@@ -1037,6 +1058,7 @@ print(C)                  # [[0, 0, 0], [0, 0, 0]]
 <p>Para recorrer todas las casillas y además sumar en cada una, necesitas tres <code>for</code>, uno dentro del otro.</p>`,
     enunciado: `<p>Imprime el producto <code>A · B</code>, con una fila por línea y los números separados por espacios.</p>`,
     ejemplo: { A: [[1, 2], [3, 4]], B: [[5, 6], [7, 8]] },
+    bordes: [{ A: [[5]], B: [[-3]] }, { A: [[1, 2, 3, 4, 5]], B: [[1], [2], [3], [4], [5]] }, { A: [[1], [2], [3]], B: [[4, 5, 6]] }],
     plantilla: py`# Ya existen las matrices A y B.
 m = len(A)
 n = len(B)
@@ -1103,6 +1125,7 @@ cuenta_regresiva(3)   # 3, 2, 1, ¡despegue!
 1 3
 2 3</pre>`,
     ejemplo: { n: 2 },
+    bordes: [{ n: 1 }, { n: 3 }],
     plantilla: py`# Ya existe n.
 
 def hanoi(discos, origen, destino, apoyo):
@@ -1165,6 +1188,7 @@ for c in monedas:
 <p>Prueba a mano con <code>monedas = [1, 2]</code> y <code>monto = 4</code>: deberías llegar a 3 formas (1+1+1+1, 1+1+2 y 2+2).</p>`,
     enunciado: `<p>Imprime de cuántas formas distintas se puede juntar <code>monto</code> usando las monedas de la lista <code>monedas</code>, con tantas monedas de cada tipo como quieras. El orden no importa.</p>`,
     ejemplo: { monto: 100, monedas: [10, 50, 100] },
+    bordes: [{ monto: 3, monedas: [5, 10] }, { monto: 10, monedas: [1] }, { monto: 200, monedas: [1, 2, 5, 10, 20, 50, 100, 200] }],
     plantilla: py`# Ya existen monto y monedas.
 formas = [0] * (monto + 1)
 formas[0] = 1
@@ -1223,9 +1247,11 @@ lados    adentro (p)     afuera (P)
 `)}
 <p>Arquímedes hizo estas cuentas a mano, sacando raíces cuadradas de números enormes, y concluyó que 3 10/71 &lt; π &lt; 3 1/7.</p>`,
     enunciado: `
-<p>Partiendo de los hexágonos, duplica los lados <code>k</code> veces e imprime el perímetro del polígono de adentro y el del polígono de afuera, separados por un espacio. Si <code>k</code> es 0, son los hexágonos.</p>`,
+<p>Partiendo de los hexágonos, duplica los lados <code>k</code> veces e imprime el perímetro del polígono de adentro y el del polígono de afuera, separados por un espacio. Si <code>k</code> es 0, son los hexágonos.</p>
+<p>Imprime los números completos o con al menos 6 decimales: aquí la precisión es lo importante.</p>`,
     tolerancia: 0.000001,
     ejemplo: { k: 4 },
+    bordes: [{ k: 0 }, { k: 25 }],
     plantilla: py`# Ya existe k.
 p = 3
 P = 2 * 3 ** 0.5
