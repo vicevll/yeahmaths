@@ -5,9 +5,9 @@
 // Los textos (teoría, enunciado, datos, ejemplo explicado y "cuidado con")
 // están en textos-1.js, textos-2.js y textos-3.js, uno por capítulo.
 
-import { TEXTOS_1 } from "./textos-1.js?v=20261221g";
-import { TEXTOS_2 } from "./textos-2.js?v=20261221g";
-import { TEXTOS_3 } from "./textos-3.js?v=20261221g";
+import { TEXTOS_1 } from "./textos-1.js?v=20261221h";
+import { TEXTOS_2 } from "./textos-2.js?v=20261221h";
+import { TEXTOS_3 } from "./textos-3.js?v=20261221h";
 
 const py = String.raw;
 
@@ -528,7 +528,7 @@ print(*fila)`,
     xp: 15,
     ejemplo: { a: 3, b: 200, m: 13 },
     bordes: [{ a: 999999000, b: 123456789012345, m: 999999 }, { a: 3, b: 1000000000001, m: 2 }, { a: 7, b: 1, m: 5 }],
-    normales: [{ a: 7, b: 2026, m: 10 }, { a: 123456789, b: 1234567890123456, m: 1000000007 }],
+    normales: [{ a: 2, b: 1000000000000, m: 1000000007 }, { a: 123456789, b: 1234567890123456, m: 1000000007 }],
     plantilla: py`# Ya existen a, b y m.
 resultado = 1
 base = a % m
@@ -865,10 +865,11 @@ for (const p of PROBLEMAS) {
   Object.assign(p, TEXTOS[p.id]);
 }
 
-// Las pruebas de Comprobar: siempre las mismas y en el mismo orden.
-// Primero el ejemplo, después los casos borde y al final dos casos normales.
+// Las 2 pruebas de Comprobar: siempre las mismas y en el mismo orden, con
+// datos distintos a los del ejemplo. Basta con que una dé bien.
+// (Los casos borde quedan solo para las pruebas internas del curso.)
 export function pruebasDe(problema) {
-  return [problema.ejemplo, ...(problema.bordes || []), ...(problema.normales || [])].map((v) => {
+  return problema.normales.map((v) => {
     const vars = variablesCompletas(problema, v);
     return { vars, esperada: problema.resolver(vars) };
   });

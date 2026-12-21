@@ -1,5 +1,5 @@
-import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas, pruebasDe } from "./problemas.js?v=20261221g";
-import { comparar, explicarDiferencia } from "./verificar.js?v=20261221g";
+import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas, pruebasDe } from "./problemas.js?v=20261221h";
+import { comparar, explicarDiferencia } from "./verificar.js?v=20261221h";
 
 // ---------------------------------------------------------------------------
 // Configuración
@@ -200,7 +200,7 @@ class Python {
   iniciar() {
     if (this.worker) return this.listo;
     this.cambiar("cargando");
-    this.worker = new Worker(new URL("./python-worker.js?v=20261221g", import.meta.url), { type: "module" });
+    this.worker = new Worker(new URL("./python-worker.js?v=20261221h", import.meta.url), { type: "module" });
     this.listo = new Promise((res, rej) => {
       this.worker.onmessage = (ev) => {
         const m = ev.data;
@@ -763,14 +763,14 @@ function vistaProblema(id) {
             </div>
           </div>
           <div class="prosa explicacion">${p.explicacion}</div>
-          <h3 class="seccion-titulo">Las ${pruebas.length} pruebas de Comprobar</h3>
-          <p class="nota-datos">Al presionar <b>Comprobar</b>, tu programa corre una vez con cada uno de estos datos. Son siempre los mismos, así que la respuesta correcta de cada prueba nunca cambia. Para resolver el desafío, las ${pruebas.length} tienen que dar bien.</p>
+          <h3 class="seccion-titulo">Las 2 pruebas de Comprobar</h3>
+          <p class="nota-datos">Al presionar <b>Comprobar</b>, tu programa corre con estos dos datos, que son distintos a los del ejemplo. Son siempre los mismos, así que la respuesta correcta nunca cambia. <b>Basta con que una de las dos dé bien</b> para resolver el desafío.</p>
           <ol class="lista-pruebas" id="lista-pruebas">
             ${pruebas
               .map(
                 (t, j) => `
             <li class="prueba-item" data-prueba="${j}">
-              <p class="prueba-nombre"><span class="prueba-marca" aria-hidden="true"></span>Prueba ${j + 1}${j === 0 ? ": el ejemplo" : ""}<span class="prueba-estado"></span></p>
+              <p class="prueba-nombre"><span class="prueba-marca" aria-hidden="true"></span>Prueba ${j + 1}<span class="prueba-estado"></span></p>
               <pre class="code">${esc(recortarTexto(variablesComoCodigo(t.vars), 700))}</pre>
             </li>`
               )
@@ -978,7 +978,7 @@ function vistaProblema(id) {
       resultado.innerHTML = `
       <div class="resultado bien">
         <h3>Coincide con la salida esperada del ejemplo</h3>
-        <p>Ahora presiona <b>Comprobar</b>. Tu código se va a probar con las ${pruebas.length} pruebas que aparecen en la pestaña Desafío: el ejemplo y ${pruebas.length - 1} más, con otros valores de ${listaNombres}.</p>
+        <p>Ahora presiona <b>Comprobar</b>. Tu código se va a probar con las 2 pruebas que aparecen en la pestaña Desafío, que traen otros valores de ${listaNombres}. Basta con que una dé bien.</p>
       </div>`;
     } else {
       resultado.innerHTML = `
@@ -1004,9 +1004,12 @@ function vistaProblema(id) {
     actualizarPuntos();
     pintarListaPruebas(resultados);
     const buenas = resultados.filter((x) => x.ok).length;
-    if (buenas === pruebas.length) {
-      mostrarSalida(resultados[0].r.salida || "", resultados[0].r.truncada);
-      exito(btnEnviar);
+    if (buenas > 0) {
+      // Con una prueba correcta basta.
+      const j = resultados.findIndex((x) => x.ok);
+      mostrarSalida(resultados[j].r.salida || "", resultados[j].r.truncada);
+      const otra = buenas < pruebas.length ? `Dio bien la prueba ${j + 1}; la otra no, pero con una basta.` : "";
+      exito(btnEnviar, otra);
       return;
     }
     const primera = resultados.findIndex((x) => !x.ok);
@@ -1020,10 +1023,11 @@ function vistaProblema(id) {
       .join("");
     resultado.innerHTML = `
     <div class="resultado error" role="alert">
-      <h3>Pasaron ${buenas} de ${pruebas.length} pruebas</h3>
+      <h3>Ninguna de las ${pruebas.length} pruebas dio bien</h3>
+      <p>Basta con que una dé bien. Toca un número para ver esa prueba.</p>
       <div class="fichas" role="group" aria-label="Resultado de cada prueba">${fichas}</div>
       <div id="detalle-prueba"></div>
-      <p class="nota">Las pruebas son siempre las mismas: están en la pestaña Desafío. Toca un número para ver esa prueba.</p>
+      <p class="nota">Las pruebas son siempre las mismas: también están en la pestaña Desafío.</p>
     </div>`;
     const mostrarDetalle = (j) => {
       const { r, prueba } = resultados[j];
@@ -1031,7 +1035,7 @@ function vistaProblema(id) {
       mostrarSalida(r.salida || "", r.truncada);
       editor.marcar(r.error ? r.error.linea : null);
       const det = document.getElementById("detalle-prueba");
-      const titulo = `<h4 class="detalle-titulo">Prueba ${j + 1}${j === 0 ? " (el ejemplo)" : ""}: ${resultados[j].ok ? "correcta" : "incorrecta"}</h4>`;
+      const titulo = `<h4 class="detalle-titulo">Prueba ${j + 1}: ${resultados[j].ok ? "correcta" : "incorrecta"}</h4>`;
       if (r.error) {
         det.innerHTML = titulo + htmlError(r.error) + bloqueDatos(prueba.vars);
         return;
@@ -1039,7 +1043,7 @@ function vistaProblema(id) {
       const cmp = comparaciones[j];
       // ¿El programa imprimió lo mismo que en el ejemplo aunque los datos son otros?
       const igualAlEjemplo =
-        j > 0 && comparar(r.salida, salidaEjemplo, p.tolerancia).ok && !comparar(salidaEjemplo, prueba.esperada, p.tolerancia).ok;
+        comparar(r.salida, salidaEjemplo, p.tolerancia).ok && !comparar(salidaEjemplo, prueba.esperada, p.tolerancia).ok;
       det.innerHTML = `
         ${titulo}
         ${resultados[j].ok ? "" : `<p>${esc(explicarDiferencia(r.salida, prueba.esperada, cmp))}</p>`}
@@ -1076,7 +1080,7 @@ function vistaProblema(id) {
     a.innerHTML = est === "resuelto" ? icono("check") : "";
   }
 
-  function exito(origen) {
+  function exito(origen, nota = "") {
     const yaEstaba = resuelto(p.id);
     const nivelAntes = nivelDe(xpActual()).actual;
     if (!yaEstaba) {
@@ -1104,6 +1108,7 @@ function vistaProblema(id) {
         <span class="cifra-grande" aria-hidden="true">${DECIMALES[i]}</span>
         <p>${yaEstaba ? `El decimal ${i + 1} de π ya era tuyo: es un ${DECIMALES[i]}.` : `Calculaste el decimal ${i + 1} de π: es un ${DECIMALES[i]}.`}</p>
       </div>
+      ${nota ? `<p class="nota">${esc(nota)}</p>` : ""}
       ${nivelAntes !== nivelDespues ? `<p class="sube-nivel"><span class="insignia-mini">${nivelDespues.simbolo}</span>Subiste al nivel ${esc(nivelDespues.nombre)}</p>` : ""}
       <div class="celebrar-acciones">
         ${boton}

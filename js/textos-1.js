@@ -31,7 +31,7 @@ ${caja("resuelto", "Ejemplo resuelto", `
 </ol>
 <p>La hipotenusa mide 10. Y en la cancha: √(100² + 64²) = √14096 ≈ 118,73 metros. Cruzando en diagonal te ahorras unos 45 metros.</p>`)}
 <h3>Cómo funciona este curso</h3>
-<p>Cada desafío tiene teoría, un enunciado y un editor donde escribes Python. Con <b>Ejecutar ejemplo</b>, tu código corre con los datos del ejemplo para que veas si va bien. Con <b>Comprobar</b>, corre una vez por cada prueba de la lista que aparece en la pestaña Desafío: el ejemplo y algunos datos más. Las pruebas son siempre las mismas, así que la respuesta correcta de cada una no cambia. Si todas dan bien, el desafío queda resuelto y se desbloquea el siguiente.</p>
+<p>Cada desafío tiene teoría, un enunciado y un editor donde escribes Python. Con <b>Ejecutar ejemplo</b>, tu código corre con los datos del ejemplo para que veas si va bien. Con <b>Comprobar</b>, corre con las 2 pruebas que aparecen al final de la pestaña Desafío, que traen otros datos. Son siempre las mismas, así que la respuesta correcta no cambia. Si al menos una da bien, el desafío queda resuelto y se desbloquea el siguiente.</p>
 <p>Al comprobar se revisan los números que imprime tu programa y su orden. Puedes acompañarlos de texto si quieres, pero no imprimas números de más.</p>
 <h3>Variables</h3>
 <p>Una variable es un nombre que guarda un valor. Se crea con un signo igual, y después puedes usar el nombre en vez del valor:</p>
