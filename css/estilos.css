@@ -1419,7 +1419,7 @@ pre.code {
 
 /* Editor y consola */
 
-.editor-caja {
+.tarjeta.editor-caja {
   padding: 0;
   overflow: hidden;
 }
@@ -1450,6 +1450,7 @@ pre.code {
 
 .py-estado {
   margin-left: auto;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -2356,6 +2357,307 @@ pre.code {
 
   .stat-valor {
     font-size: 26px;
+  }
+}
+
+/* ---------------------------------------------------------------- Desafío a pantalla completa
+   La página ocupa exactamente la ventana: la lección (izquierda) tiene su
+   propio scroll y el panel del código (derecha) queda fijo. Dentro del panel,
+   el editor se estira para llenar el espacio y la salida se desplaza sola.
+   En pantallas angostas, un selector alterna entre Lección y Código. */
+
+.selector-vista {
+  display: none;
+}
+
+body.en-desafio {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.en-desafio .barra,
+.en-desafio .subbarra,
+.en-desafio .selector-vista,
+.en-desafio .barra-accion,
+.en-desafio .aviso-almacen {
+  flex: none;
+}
+
+.en-desafio .pie {
+  display: none;
+}
+
+.en-desafio #app {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.en-desafio .contenedor,
+.en-desafio .barra-accion-interior {
+  max-width: 1480px;
+}
+
+.en-desafio .pagina-desafio {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.en-desafio .desafio-grid {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 28px;
+}
+
+.en-desafio .col-izq {
+  --aire-arriba: 22px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--aire-arriba) 16px 32px 4px;
+  margin-left: -4px;
+}
+
+/* Las pestañas quedan pegadas al borde superior de la lección al desplazarla. */
+.en-desafio .pestanas {
+  position: sticky;
+  top: calc(-1 * var(--aire-arriba));
+  z-index: 3;
+  background: var(--fondo);
+  margin-top: 18px;
+  padding-top: 4px;
+}
+
+.en-desafio .col-der {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 0 16px;
+}
+
+.en-desafio .editor-caja {
+  flex: 1 1 auto;
+  min-height: max(150px, 52%);
+  display: flex;
+  flex-direction: column;
+}
+
+.en-desafio .editor-barra {
+  flex: none;
+}
+
+.en-desafio .editor {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.en-desafio .editor .CodeMirror,
+.en-desafio .editor-texto {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+
+.en-desafio .panel-salida {
+  flex: 0 1 auto;
+  max-height: 46%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 14px;
+}
+
+.en-desafio .consola {
+  margin-top: 0;
+}
+
+.en-desafio #salida {
+  max-height: 180px;
+}
+
+.en-desafio .resultado {
+  margin-top: 12px;
+}
+
+.en-desafio .barra-accion {
+  position: static;
+  margin-top: 0;
+}
+
+@media (max-width: 1000px) {
+  .en-desafio .desafio-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .en-desafio .atajo {
+    display: none;
+  }
+}
+
+@media (max-width: 759px), (max-height: 480px) {
+  .en-desafio .selector-vista {
+    display: flex;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .selector-vista button {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 9px;
+    background: var(--superficie-2);
+    color: var(--texto-2);
+    font: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .selector-vista button[aria-pressed="true"] {
+    background: var(--primario);
+    color: var(--sobre-primario);
+  }
+
+  .selector-vista .icono {
+    width: 18px;
+    height: 18px;
+  }
+
+  .en-desafio .desafio-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .en-desafio .col-izq,
+  .en-desafio .col-der {
+    grid-area: 1 / 1;
+  }
+
+  .en-desafio .desafio-grid[data-vista="leccion"] .col-der,
+  .en-desafio .desafio-grid[data-vista="codigo"] .col-izq {
+    display: none;
+  }
+
+  .en-desafio .col-izq {
+    --aire-arriba: 16px;
+    padding: var(--aire-arriba) 4px 24px;
+  }
+
+  .en-desafio .col-der {
+    padding: 12px 0;
+    gap: 10px;
+  }
+
+  .en-desafio .subbarra-interior {
+    flex-wrap: nowrap;
+    min-height: 48px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .en-desafio .migas span,
+  .en-desafio .migas .icono {
+    display: none;
+  }
+
+  .en-desafio .puntos {
+    order: 0;
+    width: auto;
+    gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .en-desafio .puntos {
+    gap: 9px;
+    padding: 3px;
+  }
+
+  .en-desafio .punto-unidad {
+    width: 20px;
+    height: 20px;
+  }
+
+  .en-desafio .punto-unidad.actual {
+    outline-width: 2px;
+    outline-offset: 1px;
+  }
+}
+
+@media (max-height: 480px) {
+  .en-desafio .subbarra {
+    display: none;
+  }
+
+  .en-desafio .editor-caja {
+    min-height: max(100px, 62%) !important;
+  }
+
+  .en-desafio .panel-salida {
+    max-height: 38% !important;
+  }
+
+  .en-desafio .selector-vista {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}
+
+@media (max-height: 620px) {
+  .en-desafio .barra-interior {
+    height: 50px;
+  }
+
+  .en-desafio .marca-icono {
+    width: 28px;
+    height: 28px;
+  }
+
+  .en-desafio .subbarra-interior {
+    min-height: 42px;
+  }
+
+  .en-desafio .barra-accion-interior {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .en-desafio .col-der {
+    padding-top: 12px;
+    padding-bottom: 10px;
+    gap: 8px;
+  }
+
+  .en-desafio .editor-caja {
+    min-height: max(110px, 55%);
+  }
+
+  .en-desafio .panel-salida {
+    max-height: 42%;
+  }
+
+  .en-desafio #salida {
+    max-height: 120px;
   }
 }
 

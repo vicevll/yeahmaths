@@ -1,5 +1,5 @@
-import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221a";
-import { comparar, explicarDiferencia } from "./verificar.js?v=20261221a";
+import { PROBLEMAS, MODULOS, DECIMALES, variablesCompletas } from "./problemas.js?v=20261221b";
+import { comparar, explicarDiferencia } from "./verificar.js?v=20261221b";
 
 // ---------------------------------------------------------------------------
 // Configuración
@@ -192,7 +192,7 @@ class Python {
   iniciar() {
     if (this.worker) return this.listo;
     this.cambiar("cargando");
-    this.worker = new Worker(new URL("./python-worker.js?v=20261221a", import.meta.url), { type: "module" });
+    this.worker = new Worker(new URL("./python-worker.js?v=20261221b", import.meta.url), { type: "module" });
     this.listo = new Promise((res, rej) => {
       this.worker.onmessage = (ev) => {
         const m = ev.data;
@@ -683,6 +683,7 @@ function vistaProblema(id) {
     return;
   }
 
+  document.body.classList.add("en-desafio");
   const varsEjemplo = variablesCompletas(p, p.ejemplo);
   const salidaEjemplo = p.resolver(varsEjemplo);
   const vistas = Math.min(estado.pistas[p.id] || 0, p.pistas.length);
@@ -692,9 +693,13 @@ function vistaProblema(id) {
   app.innerHTML = `
   ${avisoAlmacenamiento()}
   ${subbarra}
+  <div class="selector-vista" aria-label="Qué mostrar">
+    <button type="button" id="vista-leccion" aria-controls="col-izq">${icono("libro")}Lección</button>
+    <button type="button" id="vista-codigo" aria-controls="col-der">${icono("codigo")}Código</button>
+  </div>
   <div class="contenedor pagina-desafio">
-    <div class="desafio-grid">
-      <div class="col-izq">
+    <div class="desafio-grid" id="desafio-grid">
+      <div class="col-izq" id="col-izq">
         ${cabeza}
         <div class="pestanas" role="tablist" aria-label="Contenido del desafío">
           <button type="button" role="tab" id="tab-teoria" aria-controls="panel-teoria">${icono("libro")}Teoría</button>
@@ -731,22 +736,6 @@ function vistaProblema(id) {
             </div>
           </div>
         </section>
-      </div>
-
-      <div class="col-der">
-        <div class="tarjeta editor-caja">
-          <div class="editor-barra">
-            <span class="archivo">${icono("codigo")}solucion.py</span>
-            <span class="py-estado" id="py-estado" data-estado="apagado">${ESTADOS_PY.apagado}</span>
-            <button type="button" class="boton texto chico" id="btn-restaurar">Restaurar</button>
-          </div>
-          <div id="editor" class="editor"></div>
-        </div>
-        <section class="consola" aria-labelledby="titulo-salida">
-          <div class="consola-barra"><h2 id="titulo-salida">Salida</h2></div>
-          <pre id="salida" class="vacia">Aquí aparecerá lo que imprima tu código.</pre>
-        </section>
-        <div id="resultado" aria-live="polite"></div>
         <details class="tarjeta pc">
           <summary><h2>¿Prefieres usar Python en tu computador?</h2></summary>
           <div class="pc-cuerpo">
@@ -763,6 +752,24 @@ function vistaProblema(id) {
             </div>
           </div>
         </details>
+      </div>
+
+      <div class="col-der" id="col-der">
+        <div class="tarjeta editor-caja">
+          <div class="editor-barra">
+            <span class="archivo">${icono("codigo")}solucion.py</span>
+            <span class="py-estado" id="py-estado" data-estado="apagado">${ESTADOS_PY.apagado}</span>
+            <button type="button" class="boton texto chico" id="btn-restaurar">Restaurar</button>
+          </div>
+          <div id="editor" class="editor"></div>
+        </div>
+        <div class="panel-salida" id="panel-salida">
+          <section class="consola" aria-labelledby="titulo-salida">
+            <div class="consola-barra"><h2 id="titulo-salida">Salida</h2></div>
+            <pre id="salida" class="vacia">Aquí aparecerá lo que imprima tu código.</pre>
+          </section>
+          <div id="resultado" aria-live="polite"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -806,6 +813,20 @@ function vistaProblema(id) {
   });
   mostrarPestana(pestanaInicial);
 
+  // --- Vista Lección / Código en pantallas angostas
+  const grid = document.getElementById("desafio-grid");
+  const angosta = window.matchMedia("(max-width: 759px), (max-height: 480px)");
+  const botonesVista = { leccion: document.getElementById("vista-leccion"), codigo: document.getElementById("vista-codigo") };
+  let refrescarEditor = () => {};
+  function setVista(v) {
+    grid.dataset.vista = v;
+    for (const [k, b] of Object.entries(botonesVista)) b.setAttribute("aria-pressed", k === v ? "true" : "false");
+    if (v === "codigo") requestAnimationFrame(() => refrescarEditor());
+  }
+  botonesVista.leccion.addEventListener("click", () => setVista("leccion"));
+  botonesVista.codigo.addEventListener("click", () => setVista("codigo"));
+  setVista(pestanaInicial === "desafio" ? "codigo" : "leccion");
+
   // --- Estado de Python
   const pill = document.getElementById("py-estado");
   const dejar = python.escuchar((e) => {
@@ -828,6 +849,9 @@ function vistaProblema(id) {
     alEjecutar: () => ejecutarEjemplo(),
   });
 
+  refrescarEditor = () => editor.refrescar();
+  if (window.ResizeObserver) new ResizeObserver(() => editor.refrescar()).observe(document.getElementById("editor"));
+
   const salida = document.getElementById("salida");
   const resultado = document.getElementById("resultado");
   const btnEjecutar = document.getElementById("btn-ejecutar");
@@ -843,6 +867,7 @@ function vistaProblema(id) {
   async function correr(vars, botonActivo, textoBoton) {
     if (ocupado) return null;
     ocupado = true;
+    if (angosta.matches) setVista("codigo");
     const span = botonActivo.querySelector("span");
     const original = span.textContent;
     btnEjecutar.disabled = btnEnviar.disabled = true;
@@ -967,6 +992,7 @@ function vistaProblema(id) {
       </div>
     </div>`;
     document.getElementById("ver-solucion").addEventListener("click", () => {
+      setVista("leccion");
       mostrarPestana("desafio");
       document.getElementById("despues").scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -1033,6 +1059,7 @@ function vistaProblema(id) {
     }
     document.getElementById("pistas").hidden = false;
     pintarBotonPista();
+    setVista("leccion");
     mostrarPestana("desafio");
     document.getElementById("pistas").scrollIntoView({ behavior: "smooth", block: "center" });
   });
@@ -1067,8 +1094,9 @@ function vistaProblema(id) {
     const cmp = comparar(respuesta, esperada, p.tolerancia);
     const caja = document.getElementById("pc-resultado");
     if (cmp.ok) {
-      caja.innerHTML = `<div class="resultado bien"><h3>Respuesta correcta</h3><p>Más arriba tienes el detalle.</p></div>`;
+      caja.innerHTML = `<div class="resultado bien"><h3>Respuesta correcta</h3><p>El resultado aparece junto al editor.</p></div>`;
       exito(e.currentTarget);
+      if (angosta.matches) setVista("codigo");
       resultado.scrollIntoView({ behavior: "smooth", block: "nearest" });
     } else {
       caja.innerHTML = `<div class="resultado error" role="alert"><h3>Esa respuesta no es correcta</h3><p>${esc(explicarDiferencia(respuesta, esperada, cmp))}</p><p>Genera otros datos para volver a intentarlo.</p></div>`;
@@ -1254,7 +1282,7 @@ function vistaProgreso() {
 function ruta() {
   const h = location.hash.replace(/^#/, "") || "/";
   const m = /^\/p\/([A-Z]{3})\/?$/.exec(h);
-  document.body.classList.toggle("en-desafio", Boolean(m));
+  document.body.classList.remove("en-desafio");
   if (m) vistaProblema(m[1]);
   else if (h === "/progreso") vistaProgreso();
   else if (h === "/" || h === "") vistaInicio();
